@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connexion — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--or:#E8620A;--or2:#B84D08;--or3:#FEF0E7;--dk:#1C1A2E;--g1:#F6F4F1;--g2:#E9E6E1;--g3:#A89F94;--g4:#5A5248;--w:#fff;--r:12px}
+    body{font-family:'DM Sans',sans-serif;background:var(--g1);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{background:var(--w);border-radius:24px;overflow:hidden;width:100%;max-width:420px;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+    .card-header{background:linear-gradient(145deg,#F07830,var(--or),var(--or2));padding:40px 32px 32px;color:#fff;text-align:center;position:relative;overflow:hidden}
+    .card-header::after{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)}
+    .logo{width:52px;height:52px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.45);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:20px;font-weight:900;position:relative}
+    .card-header h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;margin-bottom:4px}
+    .card-header p{font-size:13px;opacity:.82}
+    .card-body{padding:28px 32px}
+    .tabs{display:flex;background:var(--g1);border-radius:10px;padding:3px;margin-bottom:24px}
+    .tab{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:var(--g3);transition:.18s;border:none;background:transparent}
+    .tab.on{background:var(--w);color:var(--dk);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+    .form-group{margin-bottom:16px}
+    .form-label{display:block;font-size:12px;font-weight:700;color:var(--g4);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+    .form-input{width:100%;padding:12px 14px;border:1.5px solid var(--g2);border-radius:var(--r);font-size:14px;color:var(--dk);outline:none;transition:.18s;font-family:'DM Sans',sans-serif}
+    .form-input:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(232,98,10,.1)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .submit-btn{width:100%;background:var(--or);color:#fff;border:none;border-radius:var(--r);padding:14px;font-size:15px;font-weight:800;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;margin-top:4px}
+    .submit-btn:hover{background:var(--or2)}
+    .submit-btn:disabled{background:var(--g2);color:var(--g3);cursor:not-allowed}
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--g3);font-size:12px}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--g2)}
+    .demo-btn{width:100%;background:transparent;border:1.5px solid var(--or);color:var(--or);border-radius:var(--r);padding:11px;font-size:13px;font-weight:700;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif}
+    .demo-btn:hover{background:var(--or3)}
+    .error-msg{background:#FAECE7;color:#993C1D;border:1px solid #EF4444;border-radius:var(--r);padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
+    .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-3px;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .success-msg{background:#E1F5EE;color:#0F6E56;border:1px solid #22C55E;border-radius:var(--r);padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
+    .form-panel{display:none} .form-panel.on{display:block}
+    .footer-note{text-align:center;font-size:12px;color:var(--g3);margin-top:16px}
+    .back-home{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--or);font-weight:600;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="logo">SÈ</div>
+      <h1>Sènèkura 🇧🇫</h1>
+      <p>Place du commerce fertile — I ni ce !</p>
+    </div>
+    <div class="card-body">
+      <div class="tabs">
+        <button class="tab on" onclick="switchTab('login',this)">Connexion</button>
+        <button class="tab" onclick="switchTab('register',this)">Inscription</button>
+      </div>
+
+      <div class="error-msg" id="err-msg"></div>
+      <div class="success-msg" id="ok-msg"></div>
+
+      <!-- LOGIN FORM -->
+      <div class="form-panel on" id="panel-login">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="login-email" placeholder="ibrahima@senekura.bf" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <input class="form-input" type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <button class="submit-btn" id="login-btn" onclick="doLogin()">Se connecter</button>
+        <div class="divider">ou</div>
+        <button class="demo-btn" onclick="doDemo()">🎯 Connexion démo (test1234)</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="form-panel" id="panel-register">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input class="form-input" type="text" id="reg-name" placeholder="Ibrahima Badjo"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" id="reg-email" placeholder="email@example.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input class="form-input" type="tel" id="reg-phone" placeholder="+226 70 00 00 00"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe (6 caractères min.)</label>
+          <input class="form-input" type="password" id="reg-pass" placeholder="••••••••"/>
+        </div>
+        <button class="submit-btn" id="reg-btn" onclick="doRegister()">Créer mon compte</button>
+      </div>
+
+      <p class="footer-note">En vous connectant, vous acceptez les <a href="#" style="color:var(--or)">CGU</a> de Sènèkura.</p>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-home">← Revenir à l'accueil</a>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      btn.classList.add('on');
+      document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('on'));
+      document.getElementById(`panel-${name}`).classList.add('on');
+      hideMessages();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('err-msg');
+      el.textContent = msg; el.style.display = 'block';
+      document.getElementById('ok-msg').style.display = 'none';
+    }
+    function showSuccess(msg) {
+      const el = document.getElementById('ok-msg');
+      el.textContent = msg; el.style.display = 'block';
+      document.getElementById('err-msg').style.display = 'none';
+    }
+    function hideMessages() {
+      document.getElementById('err-msg').style.display = 'none';
+      document.getElementById('ok-msg').style.display = 'none';
+    }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.innerHTML = loading ? '<span class="spinner"></span>Connexion…' : (btnId === 'login-btn' ? 'Se connecter' : 'Créer mon compte');
+    }
+
+    async function doLogin() {
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
+      if (!email || !password) return showError('Remplissez tous les champs.');
+      setLoading('login-btn', true);
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showError(data.error || 'Erreur de connexion.'); return; }
+        localStorage.setItem('snk_token',   data.token);
+        localStorage.setItem('snk_refresh', data.refreshToken);
+        localStorage.setItem('snk_user',    JSON.stringify(data.user));
+        showSuccess(`Bienvenue ${data.user.name} ! Redirection…`);
+        setTimeout(() => window.location.href = '../index.html', 1200);
+      } catch (err) {
+        // Mode hors-ligne (backend non démarré)
+        showError('Backend non disponible. Démarrez le serveur avec : cd backend && npm run dev');
+      } finally {
+        setLoading('login-btn', false);
+      }
+    }
+
+    async function doRegister() {
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      if (!name || !email || !pass) return showError('Remplissez tous les champs obligatoires.');
+      if (pass.length < 6) return showError('Le mot de passe doit contenir au moins 6 caractères.');
+      setLoading('reg-btn', true);
+      try {
+        const res = await fetch(`${API}/auth/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, password: pass }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showError(data.error || 'Erreur d\'inscription.'); return; }
+        localStorage.setItem('snk_token',   data.token);
+        localStorage.setItem('snk_refresh', data.refreshToken);
+        localStorage.setItem('snk_user',    JSON.stringify(data.user));
+        showSuccess(`Compte créé ! Bienvenue ${data.user.name} !`);
+        setTimeout(() => window.location.href = '../index.html', 1200);
+      } catch {
+        showError('Backend non disponible. Démarrez le serveur avec : cd backend && npm run dev');
+      } finally {
+        setLoading('reg-btn', false);
+      }
+    }
+
+    async function doDemo() {
+      document.getElementById('login-email').value = 'ibrahima@senekura.bf';
+      document.getElementById('login-pass').value  = 'test1234';
+      await doLogin();
+    }
+
+    // Si déjà connecté, rediriger
+    if (localStorage.getItem('snk_token')) {
+      window.location.href = '../index.html';
+    }
+  </script>
+</body>
+</html>

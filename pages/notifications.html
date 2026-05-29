@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .notif-section-title {
+      font-size: .72rem; font-weight: 700; color: var(--g3);
+      text-transform: uppercase; letter-spacing: .07em;
+      padding: 10px 16px 6px; background: var(--g1);
+      border-bottom: 1px solid var(--g2);
+    }
+    .notif-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; border-bottom: 1px solid var(--g2);
+      cursor: pointer; transition: var(--t); position: relative;
+    }
+    .notif-item.unread { background: var(--or3); }
+    .notif-item:hover  { background: var(--g1); }
+    .notif-item:active { background: var(--g1); }
+    .notif-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .notif-na-or { background: var(--or3); }
+    .notif-na-au { background: var(--au3); }
+    .notif-na-su { background: #EAF3DE; }
+    .notif-na-er { background: #FAECE7; }
+    .notif-na-dk { background: var(--g1); }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-title { font-size: .88rem; font-weight: 700; color: var(--dk); line-height: 1.35; }
+    .notif-sub   { font-size: .78rem; color: var(--g3); margin-top: 3px; line-height: 1.45; }
+    .notif-time  { font-size: .68rem; color: var(--g3); margin-top: 5px; }
+    .notif-unread-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--or); flex-shrink: 0; margin-top: 6px;
+    }
+    .notif-action {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 8px; font-size: .75rem; font-weight: 700;
+      color: var(--or); cursor: pointer; transition: var(--t);
+    }
+    .notif-action:hover { color: var(--or2); }
+  </style>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-or">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>🔔 Notifications</h1>
+        <p id="notif-count">5 nouvelles notifications</p>
+      </div>
+    </div>
+
+    <!-- ACTIONS BAR -->
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--g2);background:var(--w)">
+      <div class="filter-row" style="padding:0;margin:0;gap:6px">
+        <button class="filter-pill active" data-filter="tout" onclick="filterNotifs(this,'tout')">Tout</button>
+        <button class="filter-pill" data-filter="livraison" onclick="filterNotifs(this,'livraison')">Livraison</button>
+        <button class="filter-pill" data-filter="auto" onclick="filterNotifs(this,'auto')">Auto</button>
+        <button class="filter-pill" data-filter="promo" onclick="filterNotifs(this,'promo')">Promos</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Tout lire</button>
+    </div>
+
+    <div id="notif-list"></div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    const NOTIFS = [
+      {
+        id:1, cat:'livraison', unread:true, time:'Il y a 5 min',
+        avatar:'🏍️', avatarClass:'notif-na-or',
+        title:'Livraison en route !',
+        sub:'Moussa K. prend en charge votre colis — direction Quartier Zogona. ETA : 18 min.',
+        action:'Suivre la livraison', actionFn:"toast('Suivi livraison en temps réel')",
+      },
+      {
+        id:2, cat:'auto', unread:true, time:'Il y a 1h',
+        avatar:'🚗', avatarClass:'notif-na-au',
+        title:'Votre annonce Toyota Hilux a 3 nouveaux contacts',
+        sub:'Awa D., Idrissa K. et 1 autre souhaitent obtenir plus d\'informations sur votre véhicule.',
+        action:'Voir les contacts', actionFn:"window.location='auto-sell.html'",
+      },
+      {
+        id:3, cat:'promo', unread:true, time:'Il y a 2h',
+        avatar:'⚡', avatarClass:'notif-na-or',
+        title:'Offre flash expire dans 2h',
+        sub:'Casque réducteur de bruit — 40% de réduction. Ne ratez pas cette offre !',
+        action:'Voir l\'offre', actionFn:"window.location='shop.html'",
+      },
+      {
+        id:4, cat:'auto', unread:true, time:'Il y a 3h',
+        avatar:'💰', avatarClass:'notif-na-au',
+        title:'Alerte prix : Toyota Hilux baisse de 500 000 FCFA',
+        sub:'Un Toyota Hilux 2022 similaire au vôtre vient d\'être affiché à 12 000 000 FCFA.',
+        action:'Comparer les prix', actionFn:"window.location='auto.html'",
+      },
+      {
+        id:5, cat:'livraison', unread:false, time:'Hier',
+        avatar:'✅', avatarClass:'notif-na-su',
+        title:'Commande confirmée',
+        sub:'Votre riz local 25 kg est en préparation chez Grenier du Sahel. Expédition prévue dans 24h.',
+        action:'Voir la commande', actionFn:"window.location='orders.html'",
+      },
+      {
+        id:6, cat:'auto', unread:false, time:'Hier',
+        avatar:'🤖', avatarClass:'notif-na-dk',
+        title:'IA Sènèkura — Recommandation hebdomadaire',
+        sub:'Votre CA a augmenté de 12.4% cette semaine. Le mode Auto-Kura génère 3 ventes. Conseil : augmentez votre stock pagne wax avant la fête nationale.',
+        action:'Voir l\'analyse', actionFn:"window.location='analytics.html'",
+      },
+      {
+        id:7, cat:'livraison', unread:false, time:'12 mai',
+        avatar:'💳', avatarClass:'notif-na-au',
+        title:'Paiement reçu — 12 500 000 FCFA',
+        sub:'La transaction pour la vente de votre Toyota Hilux 2022 a bien été créditée sur votre compte Sènèkura.',
+        action:'Voir le détail', actionFn:"window.location='profile.html'",
+      },
+      {
+        id:8, cat:'promo', unread:false, time:'10 mai',
+        avatar:'🎁', avatarClass:'notif-na-or',
+        title:'Code promo exclusif : SENEKURA10',
+        sub:'En tant que membre Initié, profitez de 10% de réduction sur votre prochain achat. Valable jusqu\'au 31 mai.',
+        action:'Utiliser le code', actionFn:"window.location='cart.html'",
+      },
+    ];
+
+    let currentFilter = 'tout';
+
+    function renderNotifs(filter = 'tout') {
+      const list = document.getElementById('notif-list');
+      const filtered = filter === 'tout' ? NOTIFS : NOTIFS.filter(n => n.cat === filter);
+      const unread = filtered.filter(n => n.unread);
+      const read   = filtered.filter(n => !n.unread);
+
+      let html = '';
+      if (unread.length) {
+        html += `<div class="notif-section-title">Nouvelles (${unread.length})</div>`;
+        html += unread.map(n => notifCard(n)).join('');
+      }
+      if (read.length) {
+        html += `<div class="notif-section-title">Lues</div>`;
+        html += read.map(n => notifCard(n)).join('');
+      }
+      if (!filtered.length) {
+        html = `<div class="empty-state"><div class="empty-state-ico">🔔</div><p class="empty-state-title">Aucune notification</p><p class="empty-state-sub">Vous êtes à jour !</p></div>`;
+      }
+      list.innerHTML = html;
+      document.getElementById('notif-count').textContent = `${NOTIFS.filter(n=>n.unread).length} nouvelles notifications`;
+    }
+
+    function notifCard(n) {
+      return `<div class="notif-item ${n.unread ? 'unread' : ''}" onclick="markRead(${n.id})">
+        <div class="notif-avatar ${n.avatarClass}">${n.avatar}</div>
+        <div class="notif-body">
+          <p class="notif-title">${n.title}</p>
+          <p class="notif-sub">${n.sub}</p>
+          <p class="notif-time">${n.time}</p>
+          <span class="notif-action" onclick="event.stopPropagation();${n.actionFn}">
+            ${n.action} →
+          </span>
+        </div>
+        ${n.unread ? '<div class="notif-unread-dot"></div>' : ''}
+      </div>`;
+    }
+
+    function markRead(id) {
+      const n = NOTIFS.find(n => n.id === id);
+      if (n) { n.unread = false; renderNotifs(currentFilter); }
+    }
+
+    function markAllRead() {
+      NOTIFS.forEach(n => n.unread = false);
+      renderNotifs(currentFilter);
+      toast('✅ Toutes les notifications marquées comme lues');
+    }
+
+    function filterNotifs(el, filter) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      currentFilter = filter;
+      renderNotifs(filter);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => renderNotifs());
+  </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Services & RDV — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-tl">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>📅 Services & RDV</h1>
+        <p>Réservez vos prestations en ligne partout au Burkina</p>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- SEARCH -->
+      <div style="margin:16px 0 14px">
+        <div class="search-wrap" style="max-width:100%">
+          <span class="search-ico">🔍</span>
+          <input type="text" placeholder="Rechercher un service, un artisan…"/>
+          <span style="font-size:.8rem;color:var(--tl);font-weight:700;cursor:pointer" onclick="toast('Localisation activée')">📍 Près de moi</span>
+        </div>
+      </div>
+
+      <!-- CAT FILTER -->
+      <div class="filter-row" id="srv-filter">
+        <button class="filter-pill active" data-filter="tout" style="--or:var(--tl)">Tout</button>
+        <button class="filter-pill" data-filter="beaute">💄 Beauté</button>
+        <button class="filter-pill" data-filter="artisan">🔨 Artisan</button>
+        <button class="filter-pill" data-filter="auto">🔧 Auto</button>
+        <button class="filter-pill" data-filter="food">🍽️ Traiteur</button>
+        <button class="filter-pill" data-filter="tech">💻 Tech</button>
+      </div>
+
+      <!-- SERVICES GRID -->
+      <div class="grid-2" id="services-grid" style="margin-bottom:20px"></div>
+
+      <!-- UPCOMING APPOINTMENTS -->
+      <h2 class="section-title" style="margin-bottom:12px">📅 Vos prochains RDV</h2>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-ico">📅</div>
+          <p class="empty-state-title">Aucun RDV planifié</p>
+          <p class="empty-state-sub">Réservez un service ci-dessus et gérez tous vos rendez-vous ici.</p>
+        </div>
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <div style="margin-top:20px">
+        <h2 class="section-title" style="margin-bottom:14px">❓ Comment ça marche</h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:flex-start;gap:12px;background:var(--w);border:1px solid var(--g2);border-radius:var(--r-lg);padding:14px">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--tl3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;font-weight:900;color:var(--tl2)">1</div>
+            <div>
+              <p style="font-size:.88rem;font-weight:800;color:var(--dk)">Choisissez un service</p>
+              <p style="font-size:.78rem;color:var(--g3);margin-top:3px">Parcourez les prestataires vérifiés de votre région</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:var(--w);border:1px solid var(--g2);border-radius:var(--r-lg);padding:14px">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--tl3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;font-weight:900;color:var(--tl2)">2</div>
+            <div>
+              <p style="font-size:.88rem;font-weight:800;color:var(--dk)">Réservez un créneau</p>
+              <p style="font-size:.78rem;color:var(--g3);margin-top:3px">Choisissez la date et l'heure qui vous convient</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:var(--w);border:1px solid var(--g2);border-radius:var(--r-lg);padding:14px">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--tl3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;font-weight:900;color:var(--tl2)">3</div>
+            <div>
+              <p style="font-size:.88rem;font-weight:800;color:var(--dk)">Confirmation automatique</p>
+              <p style="font-size:.78rem;color:var(--g3);margin-top:3px">Recevez un SMS de confirmation et un rappel 1h avant</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    let activeFilter = 'tout';
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      const list = activeFilter === 'tout' ? DB.services : DB.services.filter(s => s.cat === activeFilter);
+      grid.innerHTML = list.map(s => `
+        <div class="card service-card" onclick="toast('📅 Réservation : ${s.name} — Choisissez un créneau')">
+          <div class="service-ico">${s.ico}</div>
+          <p class="service-name">${s.name}</p>
+          <p class="service-info">${s.count}</p>
+          <span class="tag tag-tl" style="margin-top:6px;font-size:.65rem">${s.badge}</span>
+        </div>`).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Filter pills with teal active class
+      const row = document.getElementById('srv-filter');
+      row.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          row.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.dataset.filter;
+          renderServices();
+        });
+      });
+      renderServices();
+    });
+  </script>
+</body>
+</html>

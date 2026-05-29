@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Assistant IA — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; max-width: var(--maxw); margin: 0 auto; width: 100%; }
+    .ai-chat-container { flex: 1; overflow-y: auto; }
+    .ai-chat-container::-webkit-scrollbar { width: 4px; }
+  </style>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-dk" style="flex-shrink:0">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1 style="display:flex;align-items:center;gap:8px">🤖 Assistant IA <span style="font-size:.65rem;background:rgba(255,255,255,.2);border-radius:var(--r-full);padding:3px 9px;font-weight:700;letter-spacing:.04em">SÈNÈKURA INTELLIGENCE</span></h1>
+        <p>Analyse ventes · Estimation auto · Recommandations ML</p>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="ai-chat-container" id="ai-chat">
+      <!-- Welcome message -->
+      <div class="ai-chat-container" style="padding:14px">
+        <div class="chat-msg">
+          <div class="chat-avatar chat-avatar-bot">🤖</div>
+          <div class="chat-bubble chat-bubble-bot">
+            <strong>I ni ce !</strong> Je suis l'assistant IA Sènèkura.<br><br>
+            Je peux vous aider à :<br>
+            • 📊 Analyser vos ventes et performances<br>
+            • 🚗 Estimer le prix de votre véhicule<br>
+            • 🏆 Identifier vos meilleurs produits<br>
+            • 📈 Prévoir vos tendances de vente<br>
+            • ✍️ Rédiger vos annonces auto<br><br>
+            Comment puis-je vous aider aujourd'hui ?
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="chat-suggestions" id="chat-suggestions" style="padding:8px 14px 6px;border-top:1px solid var(--g2)">
+      <button class="chat-sugg" onclick="sendSugg(this, 'Analyse mes ventes du mois')">📊 Analyse ventes</button>
+      <button class="chat-sugg" onclick="sendSugg(this, 'Estimer le prix de ma voiture')">🚗 Estimer ma voiture</button>
+      <button class="chat-sugg" onclick="sendSugg(this, 'Meilleurs produits à commander')">🏆 Top produits</button>
+      <button class="chat-sugg" onclick="sendSugg(this, 'Optimiser mes livraisons')">🏍️ Optimiser livraisons</button>
+      <button class="chat-sugg" onclick="sendSugg(this, 'Prévisions semaine prochaine')">📈 Prévisions ML</button>
+      <button class="chat-sugg" onclick="sendSugg(this, 'Rédiger une annonce auto')">✍️ Rédiger annonce</button>
+      <button class="chat-sugg" onclick="sendSugg(this, 'Quand vendre ma voiture')">⏱ Quand vendre ?</button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Posez votre question en français ou en bambara…"
+             onkeydown="if(event.key==='Enter')sendChatMsg()"/>
+      <button class="chat-send" id="chatSendBtn" onclick="sendChatMsg()" title="Envoyer">➤</button>
+    </div>
+  </main>
+
+  <div id="sidebar-placeholder-2" style="display:none"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    const chatEl = document.getElementById('ai-chat');
+
+    function appendMsg(role, content) {
+      const isUser = role === 'user';
+      const div = document.createElement('div');
+      div.style.padding = '0 14px 10px';
+      div.innerHTML = `
+        <div class="chat-msg ${isUser ? 'user' : ''}">
+          <div class="chat-avatar ${isUser ? 'chat-avatar-user' : 'chat-avatar-bot'}">${isUser ? 'IB' : '🤖'}</div>
+          <div class="chat-bubble ${isUser ? 'chat-bubble-user' : 'chat-bubble-bot'}">${content.replace(/\n/g, '<br>')}</div>
+        </div>`;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const div = document.createElement('div');
+      div.id = 'typing-wrap';
+      div.style.padding = '0 14px 10px';
+      div.innerHTML = `
+        <div class="chat-msg">
+          <div class="chat-avatar chat-avatar-bot">🤖</div>
+          <div class="chat-typing"><span></span><span></span><span></span></div>
+        </div>`;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      document.getElementById('typing-wrap')?.remove();
+    }
+
+    function sendChatMsg() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      send(msg);
+    }
+
+    function sendSugg(btn, msg) {
+      btn.remove();
+      send(msg);
+    }
+
+    function send(msg) {
+      // Hide suggestions after first use
+      document.getElementById('chat-suggestions').style.display = 'none';
+      appendMsg('user', msg);
+      showTypingIndicator();
+      const reply = DB.aiResponses[msg] ||
+        `🤖 Votre question est bien reçue.\n\nBasé sur les données de votre compte Sènèkura, voici mon analyse :\n\nLa tendance générale de vos ventes est positive (+12.4%). La catégorie Mode représente votre principale source de revenus (38%). Le module Auto-Kura contribue de plus en plus à votre chiffre d'affaires.\n\n💡 Conseil : Renforcez votre stock pagne wax avant la fête nationale pour maximiser vos ventes cette semaine.`;
+      const delay = 1200 + Math.random() * 600;
+      setTimeout(() => {
+        removeTypingIndicator();
+        appendMsg('bot', reply);
+      }, delay);
+    }
+  </script>
+</body>
+</html>

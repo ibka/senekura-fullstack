@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analytics & BI — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-dk">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>📊 Analytics & BI</h1>
+        <p>Tableau de bord intelligent · Sènèkura Intelligence</p>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- PERIOD SELECTOR -->
+      <div class="filter-row" id="period-filter" style="margin-top:16px">
+        <button class="filter-pill active" data-filter="7j">7 derniers jours</button>
+        <button class="filter-pill" data-filter="30j">30 jours</button>
+        <button class="filter-pill" data-filter="3m">3 mois</button>
+        <button class="filter-pill" data-filter="1an">1 an</button>
+      </div>
+
+      <!-- KPI GRID -->
+      <div class="grid-2" style="margin-bottom:4px">
+        <div class="card stat-card">
+          <p class="stat-card-label">💰 Chiffre d'affaires</p>
+          <p class="stat-card-value">485K</p>
+          <p class="stat-card-trend up">↑ +12.4% vs période préc.</p>
+        </div>
+        <div class="card stat-card stat-card-au">
+          <p class="stat-card-label">🚗 Ventes Auto-Kura</p>
+          <p class="stat-card-value">12</p>
+          <p class="stat-card-trend up">↑ +3 ce mois</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-card-label">📦 Commandes Shop</p>
+          <p class="stat-card-value">247</p>
+          <p class="stat-card-trend up">↑ +8.1%</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-card-label">🏍️ Livraisons</p>
+          <p class="stat-card-value">189</p>
+          <p class="stat-card-trend up">↑ +5.3%</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-card-label">🔄 Taux de retour</p>
+          <p class="stat-card-value">2.1%</p>
+          <p class="stat-card-trend down">↓ -0.4pp</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-card-label">⭐ Note moyenne</p>
+          <p class="stat-card-value">4.8</p>
+          <p class="stat-card-trend up">↑ +0.2</p>
+        </div>
+      </div>
+
+      <!-- REVENUE CHART -->
+      <div class="card" style="padding:16px;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="font-size:.95rem;font-weight:800">📊 Ventes journalières (FCFA)</h3>
+          <span class="tag tag-or">Mai 2026</span>
+        </div>
+        <div class="bar-chart" id="revenue-chart"></div>
+      </div>
+
+      <!-- AUTO CHART -->
+      <div class="card" style="padding:16px;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="font-size:.95rem;font-weight:800">🚗 Ventes Auto-Kura / jour</h3>
+          <span class="tag tag-au">7 derniers jours</span>
+        </div>
+        <div class="bar-chart" id="auto-chart"></div>
+      </div>
+
+      <!-- TOP CATEGORIES -->
+      <div class="card" style="padding:16px;margin-top:12px">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:14px">🏆 Top catégories par CA</h3>
+        <div id="top-categories"></div>
+      </div>
+
+      <!-- TOP PRODUCTS -->
+      <div class="card" style="padding:16px;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="font-size:.95rem;font-weight:800">🛍️ Top produits vendus</h3>
+          <a href="shop.html" style="font-size:.78rem;font-weight:700;color:var(--or)">Gérer →</a>
+        </div>
+        <div id="top-products"></div>
+      </div>
+
+      <!-- TOP VEHICLES -->
+      <div class="card" style="padding:16px;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="font-size:.95rem;font-weight:800">🚗 Annonces auto populaires</h3>
+          <a href="auto.html" style="font-size:.78rem;font-weight:700;color:var(--au)">Voir →</a>
+        </div>
+        <div id="top-vehicles"></div>
+      </div>
+
+      <!-- ML INSIGHTS -->
+      <div style="background:linear-gradient(135deg,var(--dk2),var(--dk));border-radius:var(--r-xl);padding:18px;margin-top:12px;color:#fff">
+        <h3 style="font-size:1rem;font-weight:900;margin-bottom:14px">🤖 Insights IA — Recommandations</h3>
+        <div style="display:flex;flex-direction:column;gap:10px" id="ml-insights"></div>
+        <a href="ai.html" class="btn btn-or btn-block" style="margin-top:16px;border-radius:var(--r-lg)">
+          Analyser en profondeur avec l'IA →
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    const INSIGHTS = [
+      { ico:'📈', txt:'La catégorie Mode est en hausse de +23% cette semaine. Augmentez votre stock de velours et pagnes wax avant la fête nationale.' },
+      { ico:'🚗', txt:'Vos annonces Toyota se vendent en moyenne 12 jours. Publier le jeudi soir augmente vos contacts de +34%.' },
+      { ico:'⚠️', txt:'Stock critique : Casques réducteurs (5 unités restantes). Réapprovisionnement recommandé avant jeudi.' },
+      { ico:'💡', txt:'Prévision : CA prévu à 520 000 FCFA la semaine prochaine (+7%) basé sur le modèle ML de Sènèkura.' },
+    ];
+
+    const TOP_PRODUCTS = [
+      { name:'Velours nigérien', shop:'Emeline shop',    sales:89, revenue:'534 000', trend:'↑ +23%', up:true, e:'👗' },
+      { name:'Shea butter 500g', shop:'Beauté Naturelle', sales:64, revenue:'76 800',  trend:'↑ +12%', up:true, e:'🧴' },
+      { name:'Pagne wax premium',shop:'Mode Afrique',    sales:47, revenue:'211 500', trend:'↑ +18%', up:true, e:'🧵' },
+      { name:'Casque réducteur', shop:'KOOM LA VIMM',    sales:31, revenue:'279 000', trend:'↓ -5%',  up:false, e:'🎧' },
+    ];
+
+    const TOP_VEHICLES = [
+      { name:'Toyota Hilux 2022',    views:342, contacts:28, price:'12 500 000', e:'🛻' },
+      { name:'Hyundai Tucson 2024',  views:289, contacts:21, price:'16 500 000', e:'🚙' },
+      { name:'Toyota Corolla 2020',  views:198, contacts:17, price:'7 800 000',  e:'🚗' },
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Period filter
+      initFilterPills('#period-filter', (f) => toast(`📊 Période sélectionnée : ${f}`));
+
+      // Revenue bar chart
+      buildBarChart('revenue-chart', DB.chartData.days, DB.chartData.vals, 5);
+
+      // Auto bar chart
+      buildBarChart('auto-chart', DB.chartData.days, DB.chartData.autoVals);
+
+      // Top categories
+      buildCategoryBars('top-categories', [
+        { name:'Mode',   pct:38, color:'var(--or)' },
+        { name:'Auto',   pct:28, color:'var(--au)' },
+        { name:'Food',   pct:18, color:'var(--tl)' },
+        { name:'Tech',   pct:10, color:'var(--dk)' },
+        { name:'Beauté', pct:6,  color:'var(--g3)' },
+      ]);
+
+      // Top products
+      document.getElementById('top-products').innerHTML = TOP_PRODUCTS.map((p, i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--g1)">
+          <span style="font-size:.78rem;font-weight:900;color:var(--g3);width:18px;text-align:center">${i+1}</span>
+          <span style="font-size:1.2rem">${p.e}</span>
+          <div style="flex:1;min-width:0">
+            <p style="font-size:.82rem;font-weight:800;color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</p>
+            <p style="font-size:.7rem;color:var(--g3)">${p.shop} · ${p.sales} ventes</p>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <p style="font-size:.82rem;font-weight:900;color:var(--or)">${p.revenue} FCFA</p>
+            <p style="font-size:.7rem;font-weight:700;color:${p.up ? 'var(--success)' : 'var(--error)'}">${p.trend}</p>
+          </div>
+        </div>`).join('');
+
+      // Top vehicles
+      document.getElementById('top-vehicles').innerHTML = TOP_VEHICLES.map((v, i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--g1)">
+          <span style="font-size:.78rem;font-weight:900;color:var(--g3);width:18px;text-align:center">${i+1}</span>
+          <span style="font-size:1.2rem">${v.e}</span>
+          <div style="flex:1;min-width:0">
+            <p style="font-size:.82rem;font-weight:800;color:var(--dk)">${v.name}</p>
+            <p style="font-size:.7rem;color:var(--g3)">👁️ ${v.views} vues · 📞 ${v.contacts} contacts</p>
+          </div>
+          <p style="font-size:.82rem;font-weight:900;color:var(--au);flex-shrink:0">${(parseInt(v.price.replace(/\s/g,''))/1000000).toFixed(1)}M FCFA</p>
+        </div>`).join('');
+
+      // ML Insights
+      document.getElementById('ml-insights').innerHTML = INSIGHTS.map(ins => `
+        <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.08);border-radius:var(--r-md);padding:12px">
+          <span style="font-size:1.1rem;flex-shrink:0">${ins.ico}</span>
+          <p style="font-size:.8rem;line-height:1.55;opacity:.9">${ins.txt}</p>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>

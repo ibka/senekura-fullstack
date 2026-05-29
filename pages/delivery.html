@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Livraison — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-or">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>📦 Expédier / Recevoir</h1>
+        <p>Livraison rapide partout au Burkina Faso</p>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- TABS -->
+      <div style="display:flex;gap:0;margin:16px 0 20px;background:var(--g1);border-radius:var(--r-lg);padding:4px">
+        <button class="tab-btn active" onclick="switchTab('envoyer',this)">📤 Envoyer</button>
+        <button class="tab-btn" onclick="switchTab('recevoir',this)">📥 Recevoir</button>
+        <button class="tab-btn" onclick="switchTab('suivre',this)">🗺️ Suivre</button>
+      </div>
+
+      <!-- TAB: ENVOYER -->
+      <div id="tab-envoyer">
+        <!-- ESTIMATE BOX -->
+        <div class="delivery-estimate" style="margin-bottom:20px">
+          <div>
+            <p class="de-label">💰 Estimation du prix</p>
+            <p style="font-size:.72rem;color:var(--or2);margin-top:2px" id="delay-label">Express · 1 kg estimé</p>
+          </div>
+          <p class="de-value" id="delivery-price">1 500 FCFA</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📍 Adresse de départ</label>
+          <input class="form-input" id="addr-depart" placeholder="Ex: Quartier Zogona, Ouagadougou" list="cities-list"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📍 Adresse d'arrivée</label>
+          <input class="form-input" id="addr-arrivee" placeholder="Ex: Secteur 30, Bobo-Dioulasso" list="cities-list"/>
+        </div>
+
+        <datalist id="cities-list">
+          <option value="Ouagadougou, Secteur 15"/>
+          <option value="Ouagadougou, Zogona"/>
+          <option value="Ouagadougou, Pissy"/>
+          <option value="Bobo-Dioulasso, Centre"/>
+          <option value="Koudougou, Secteur 4"/>
+          <option value="Banfora"/>
+          <option value="Dori"/>
+          <option value="Fada N'Gourma"/>
+        </datalist>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">📦 Type de colis</label>
+            <select class="form-select" id="colis-type" onchange="updateDeliveryEstimate()">
+              <option value="documents">📄 Documents</option>
+              <option value="vetements">👗 Vêtements</option>
+              <option value="electronique">💻 Électronique</option>
+              <option value="alimentaire">🍔 Alimentaire</option>
+              <option value="fragile">⚠️ Fragile</option>
+              <option value="moto">🏍️ Pièces moto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⚖️ Poids (kg)</label>
+            <input class="form-input" type="number" id="weight-input" placeholder="1.0" min="0.1" step="0.1" oninput="updateDeliveryEstimate()"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">⚡ Délai de livraison</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="filter-pill active" onclick="setDelayUI(this, 1.5, 'Express · 2h')">⚡ Express (2h)</button>
+            <button class="filter-pill" onclick="setDelayUI(this, 1.0, 'Standard · 24h')">🕐 Standard (24h)</button>
+            <button class="filter-pill" onclick="setDelayUI(this, 0.7, 'Éco · 48h')">🌱 Éco (48h)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔒 Options</label>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="display:flex;align-items:center;gap:10px;background:var(--w);padding:10px;border-radius:var(--r-md);border:1px solid var(--g2);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--or);width:16px;height:16px" checked/>
+              <div style="flex:1">
+                <p style="font-size:.82rem;font-weight:700">🔒 Assurance colis</p>
+                <p style="font-size:.72rem;color:var(--g3)">Protection en cas de perte ou dommage</p>
+              </div>
+              <span style="font-size:.78rem;font-weight:800;color:var(--or)">+500 FCFA</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:var(--w);padding:10px;border-radius:var(--r-md);border:1px solid var(--g2);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--or);width:16px;height:16px"/>
+              <div style="flex:1">
+                <p style="font-size:.82rem;font-weight:700">📸 Photo à la livraison</p>
+                <p style="font-size:.72rem;color:var(--g3)">Preuve photo remise au destinataire</p>
+              </div>
+              <span style="font-size:.78rem;font-weight:800;color:var(--g3)">Gratuit</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-or btn-block btn-lg" style="margin-bottom:20px;border-radius:var(--r-lg)"
+          onclick="commanderLivraison()">🏍️ Commander la livraison</button>
+
+        <!-- AVAILABLE LIVREURS -->
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:12px">🏍️ Livreurs disponibles près de vous</h3>
+        <div id="livreurs-list"></div>
+      </div>
+
+      <!-- TAB: RECEVOIR -->
+      <div id="tab-recevoir" class="hidden">
+        <div class="form-group">
+          <label class="form-label">📦 Code de suivi</label>
+          <div style="display:flex;gap:8px">
+            <input class="form-input" placeholder="Ex: SNK-2025-ABCD" style="flex:1"/>
+            <button class="btn btn-or" onclick="toast('🔍 Recherche du colis…')">Chercher</button>
+          </div>
+        </div>
+        <div class="empty-state card" style="padding:32px 20px">
+          <div class="empty-state-ico">📦</div>
+          <p class="empty-state-title">Aucun colis en attente</p>
+          <p class="empty-state-sub">Entrez votre code de suivi pour localiser votre livraison.</p>
+        </div>
+      </div>
+
+      <!-- TAB: SUIVRE -->
+      <div id="tab-suivre" class="hidden">
+        <div style="background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:var(--r-xl);height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:3rem">
+          🗺️
+        </div>
+        <p style="font-size:.82rem;color:var(--g3);text-align:center;margin-bottom:16px">Carte de suivi en temps réel (intégration maps à connecter)</p>
+        <div class="empty-state card" style="padding:28px 20px">
+          <div class="empty-state-ico">🏍️</div>
+          <p class="empty-state-title">Aucune livraison active</p>
+          <p class="empty-state-sub">Vos livraisons en cours apparaîtront ici avec un suivi en temps réel.</p>
+          <button class="btn btn-or btn-sm" style="margin-top:8px" onclick="switchTabByName('envoyer')">
+            Démarrer une livraison
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <style>
+    .tab-btn {
+      flex: 1; padding: 9px 6px; border-radius: var(--r-md); border: none;
+      font-size: .78rem; font-weight: 700; color: var(--g3);
+      background: transparent; cursor: pointer; transition: var(--t);
+    }
+    .tab-btn.active { background: var(--or); color: #fff; }
+  </style>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    function switchTab(name, btn) {
+      ['envoyer','recevoir','suivre'].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function switchTabByName(name) {
+      const btns = document.querySelectorAll('.tab-btn');
+      const idx = ['envoyer','recevoir','suivre'].indexOf(name);
+      if (idx >= 0) switchTab(name, btns[idx]);
+    }
+
+    function setDelayUI(btn, mult, label) {
+      btn.closest('div').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      setDeliveryDelay(mult);
+      document.getElementById('delay-label').textContent = label + ' · ' +
+        (parseFloat(document.getElementById('weight-input')?.value) || 1) + ' kg';
+    }
+
+    function commanderLivraison() {
+      const dep = document.getElementById('addr-depart')?.value;
+      const arr = document.getElementById('addr-arrivee')?.value;
+      if (!dep || !arr) { toast('⚠️ Veuillez remplir les adresses', 'error'); return; }
+      toast('✅ Livraison commandée ! Un livreur est en route…');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildLivreurs('livreurs-list');
+      updateDeliveryEstimate();
+    });
+  </script>
+</body>
+</html>

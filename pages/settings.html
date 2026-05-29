@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paramètres — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-dk">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>⚙️ Paramètres</h1>
+        <p>Personnalisez votre expérience Sènèkura</p>
+      </div>
+    </div>
+
+    <div class="page-content" style="padding-top:16px">
+
+      <!-- NOTIFICATIONS -->
+      <div class="profile-menu-section">
+        <p class="profile-menu-title">🔔 Notifications</p>
+        <div id="notif-settings"></div>
+      </div>
+
+      <!-- AUTO-KURA ALERTS -->
+      <div class="profile-menu-section">
+        <p class="profile-menu-title">🚗 Alertes Auto-Kura</p>
+        <div id="auto-settings"></div>
+      </div>
+
+      <!-- LANGUAGE -->
+      <div class="profile-menu-section">
+        <p class="profile-menu-title">🌐 Langue & Région</p>
+        <div class="card" style="padding:14px">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+              <span style="font-size:.88rem;font-weight:700">Langue de l'interface</span>
+              <select class="form-select" style="width:auto;padding:6px 28px 6px 10px;font-size:.82rem" onchange="toast('✅ Langue mise à jour')">
+                <option>Français</option>
+                <option>Bambara</option>
+                <option>Moore</option>
+                <option>Dioula</option>
+              </select>
+            </label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+              <span style="font-size:.88rem;font-weight:700">Devise</span>
+              <select class="form-select" style="width:auto;padding:6px 28px 6px 10px;font-size:.82rem" onchange="toast('✅ Devise mise à jour')">
+                <option>FCFA (XOF)</option>
+                <option>EUR</option>
+                <option>USD</option>
+              </select>
+            </label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+              <span style="font-size:.88rem;font-weight:700">Région</span>
+              <select class="form-select" style="width:auto;padding:6px 28px 6px 10px;font-size:.82rem" onchange="toast('✅ Région mise à jour')">
+                <option>Ouagadougou</option>
+                <option>Bobo-Dioulasso</option>
+                <option>Koudougou</option>
+                <option>Dori</option>
+                <option>Banfora</option>
+                <option>Tout le Burkina</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPEARANCE -->
+      <div class="profile-menu-section">
+        <p class="profile-menu-title">🎨 Apparence</p>
+        <div class="card" style="padding:14px">
+          <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+            <div>
+              <p style="font-size:.88rem;font-weight:700">Mode sombre</p>
+              <p style="font-size:.72rem;color:var(--g3)">Suit les préférences du système</p>
+            </div>
+            <div class="toggle-switch" id="dark-toggle" onclick="toggleSwitch(this)" style="width:44px;height:24px;background:var(--g2);border-radius:999px;position:relative;cursor:pointer;transition:var(--t)">
+              <div style="width:20px;height:20px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:var(--t);box-shadow:0 1px 4px rgba(0,0,0,.15)"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="profile-menu-section">
+        <p class="profile-menu-title">🔒 Sécurité & Confidentialité</p>
+        <div id="security-settings"></div>
+      </div>
+
+      <!-- APP INFO -->
+      <div style="background:var(--g1);border-radius:var(--r-lg);padding:14px;text-align:center;margin-bottom:16px">
+        <p style="font-size:.78rem;font-weight:700;color:var(--dk)">Sènèkura v1.0.0</p>
+        <p style="font-size:.7rem;color:var(--g3);margin-top:3px">Place du commerce fertile · 🇧🇫 Burkina Faso</p>
+        <p style="font-size:.68rem;color:var(--g3);margin-top:2px">Développé avec ❤️ pour l'Afrique de l'Ouest</p>
+      </div>
+
+      <button class="btn btn-ghost btn-block" style="border-color:var(--error);color:var(--error);margin-bottom:8px" onclick="toast('👋 I ka kɛnɛ ! À bientôt !')">
+        🚪 Déconnexion
+      </button>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <style>
+    .toggle-switch.on { background: var(--or) !important; }
+    .toggle-switch.on div { transform: translateX(20px); }
+  </style>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    function toggleSwitch(el) {
+      el.classList.toggle('on');
+      toast(el.classList.contains('on') ? '🌙 Mode sombre activé' : '☀️ Mode clair activé');
+    }
+
+    function buildToggleItem(label, sub, defaultOn = false) {
+      const on = defaultOn;
+      return `
+        <div class="profile-menu-item">
+          <span class="pmi-txt">${label}</span>
+          ${sub ? `<span style="font-size:.7rem;color:var(--g3)">${sub}</span>` : ''}
+          <div class="toggle-switch ${on ? 'on' : ''}" onclick="this.classList.toggle('on');toast('✅ Paramètre mis à jour')"
+            style="width:40px;height:22px;background:${on ? 'var(--or)' : 'var(--g2)'};border-radius:999px;position:relative;cursor:pointer;transition:var(--t);flex-shrink:0">
+            <div style="width:18px;height:18px;border-radius:50%;background:white;position:absolute;top:2px;${on ? 'right:2px' : 'left:2px'};transition:var(--t);box-shadow:0 1px 4px rgba(0,0,0,.15)"></div>
+          </div>
+        </div>`;
+    }
+
+    function buildLinkItem(ico, label, fn) {
+      return `<div class="profile-menu-item" onclick="${fn}"><div class="pmi-ico">${ico}</div><span class="pmi-txt">${label}</span><span class="pmi-arr">›</span></div>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('notif-settings').innerHTML = `
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:2px">
+          ${buildToggleItem('📱 Notifications push', 'Nouvelles commandes, livraisons', true)}
+          ${buildToggleItem('📧 Emails promotionnels', 'Offres flash, nouveautés', false)}
+          ${buildToggleItem('💬 SMS de livraison', 'Confirmations et suivi', true)}
+          ${buildToggleItem('🚗 Alertes Auto-Kura', 'Contacts sur vos annonces', true)}
+        </div>`;
+
+      document.getElementById('auto-settings').innerHTML = `
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:2px">
+          ${buildToggleItem('💰 Alerte baisse de prix', 'Véhicules dans vos favoris', true)}
+          ${buildToggleItem('🆕 Nouveaux véhicules', 'Correspondant à vos critères', false)}
+          ${buildToggleItem('📞 Contacts sur annonces', 'Quand un acheteur vous contacte', true)}
+        </div>`;
+
+      document.getElementById('security-settings').innerHTML = `
+        <div class="card" style="padding:0;display:flex;flex-direction:column;gap:0">
+          ${buildLinkItem('🔑', 'Changer le mot de passe', "toast('🔑 Changement de mot de passe')")}
+          ${buildLinkItem('📱', 'Authentification à 2 facteurs', "toast('📱 2FA activé')")}
+          ${buildLinkItem('📋', 'Historique de connexion', "toast('📋 Historique affiché')")}
+          ${buildLinkItem('🗑️', 'Supprimer mon compte', "toast('⚠️ Contactez le support pour supprimer votre compte')")}
+        </div>`;
+    });
+  </script>
+</body>
+</html>
