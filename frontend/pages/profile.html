@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mon Profil — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <!-- PROFILE HERO -->
+    <div class="profile-hero hdr-or" style="background:linear-gradient(135deg,var(--or),var(--or2))">
+      <div style="position:relative;z-index:1">
+        <div class="profile-avatar">IB</div>
+        <p class="profile-name">Ibrahima Badjo</p>
+        <p class="profile-level">🏅 Membre Initié · Ouagadougou, BF</p>
+        <div class="profile-stats">
+          <div class="text-center">
+            <p class="pstat-val">24</p>
+            <p class="pstat-lbl">Commandes</p>
+          </div>
+          <div class="text-center">
+            <p class="pstat-val">3</p>
+            <p class="pstat-lbl">Autos vendues</p>
+          </div>
+          <div class="text-center">
+            <p class="pstat-val">12</p>
+            <p class="pstat-lbl">Livraisons</p>
+          </div>
+          <div class="text-center">
+            <p class="pstat-val">4.8⭐</p>
+            <p class="pstat-lbl">Note</p>
+          </div>
+        </div>
+
+        <!-- LEVEL BADGE -->
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <span style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:var(--r-full);padding:4px 12px;font-size:.72rem;font-weight:700">🏅 Initié</span>
+          <span style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:var(--r-full);padding:4px 12px;font-size:.72rem;font-weight:700;opacity:.7">➡️ Prochain : Expert (6 achats)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS TO NEXT LEVEL -->
+    <div style="padding:14px 16px;background:var(--w);border-bottom:1px solid var(--g2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <p style="font-size:.78rem;font-weight:700;color:var(--dk)">Progression vers Expert</p>
+        <p style="font-size:.75rem;font-weight:800;color:var(--or)">18 / 30 achats</p>
+      </div>
+      <div style="height:8px;background:var(--g2);border-radius:var(--r-full);overflow:hidden">
+        <div style="height:100%;width:60%;background:linear-gradient(90deg,var(--or4),var(--or));border-radius:var(--r-full);transition:width 1s var(--ease)"></div>
+      </div>
+      <p style="font-size:.68rem;color:var(--g3);margin-top:5px">12 achats restants · Avantages : livraison prioritaire, réductions exclusives</p>
+    </div>
+
+    <div class="page-content" style="padding-top:16px">
+      <div id="profile-menu-container"></div>
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      buildProfileMenu('profile-menu-container');
+    });
+  </script>
+</body>
+</html>

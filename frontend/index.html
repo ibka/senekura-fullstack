@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#E8620A"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Sènèkura"/>
+  <title>Sènèkura — Place du commerce fertile 🇧🇫</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/variables.css"/>
+  <link rel="stylesheet" href="css/base.css"/>
+  <link rel="stylesheet" href="css/layout.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-greeting">I ni sogoma, Ibrahima 👋 &nbsp;<small style="opacity:.75">Bienvenue sur Sènèkura</small></p>
+        <div class="hero-stats">
+          <span class="hero-chip">🏍️ 524 livreurs</span>
+          <span class="hero-chip">🏪 354 boutiques</span>
+          <span class="hero-chip">🚗 127 véhicules</span>
+          <span class="hero-chip">📦 893 produits</span>
+        </div>
+        <h1 class="hero-title">Commerce, livraisons<br><strong>&amp; autos en un seul endroit.</strong></h1>
+        <div class="hero-ctas">
+          <a href="pages/delivery.html" class="hero-cta hero-cta-light">
+            <span class="hero-cta-ico">📦</span><span class="hero-cta-txt">Expédier ou recevoir</span><span class="hero-cta-arr">→</span>
+          </a>
+          <a href="pages/shop.html" class="hero-cta hero-cta-glass">
+            <span class="hero-cta-ico">🛍️</span><span class="hero-cta-txt">Explorer le Shop</span><span class="hero-cta-arr">→</span>
+          </a>
+          <a href="pages/auto.html" class="hero-cta hero-cta-au">
+            <span class="hero-cta-ico">🚗</span><span class="hero-cta-txt">Auto-Kura</span><span class="hero-cta-arr">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="hero-badge">Initié ✓</div>
+    </section>
+
+    <div class="page-content">
+
+      <!-- FLASH SALES -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">⚡ Offres flash</h2>
+          <a href="pages/shop.html" class="section-link">Tout voir →</a>
+        </div>
+        <div class="scroll-row" id="flash-row"></div>
+      </section>
+
+      <!-- AUTO PREVIEW -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">🚗 Auto-Kura — Nouveautés</h2>
+          <a href="pages/auto.html" class="section-link">Tout voir →</a>
+        </div>
+        <div class="scroll-row" id="auto-preview"></div>
+      </section>
+
+      <!-- LAUNCH CARDS -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">🚀 Lancez votre activité</h2>
+          <p style="font-size:.78rem;color:var(--g3)">Boutique, salon, artisan, auto — Sènèkura s'adapte à votre métier.</p>
+        </div>
+        <div class="launch-grid">
+          <a href="pages/shop.html" class="launch-card lc-or launch-card-full">
+            <div class="launch-card-ico">🏪</div>
+            <h3 class="launch-card-title">Boutique en ligne</h3>
+            <p class="launch-card-desc">Catalogue produits, commandes en ligne, livraison Sènèkura.</p>
+            <div class="launch-card-tags">
+              <span class="launch-card-tag">👗 Mode</span>
+              <span class="launch-card-tag">🍔 Food</span>
+              <span class="launch-card-tag">💻 Tech</span>
+              <span class="launch-card-tag">🏺 Déco</span>
+            </div>
+            <div class="launch-card-btn">Démarrer →</div>
+          </a>
+          <a href="pages/services.html" class="launch-card lc-tl">
+            <div class="launch-card-ico">📅</div>
+            <h3 class="launch-card-title">Services & RDV</h3>
+            <p class="launch-card-desc">Réservations en ligne, agenda, gestion clients.</p>
+            <div class="launch-card-tags">
+              <span class="launch-card-tag">💇 Salon</span>
+              <span class="launch-card-tag">🔨 Artisan</span>
+              <span class="launch-card-tag">💄 Beauté</span>
+            </div>
+            <div class="launch-card-btn">Démarrer →</div>
+          </a>
+          <a href="pages/auto-sell.html" class="launch-card lc-au">
+            <div class="launch-card-ico">🚗</div>
+            <h3 class="launch-card-title">Vendre ma voiture</h3>
+            <p class="launch-card-desc">Annonce auto, estimation IA du prix, mise en relation acheteurs.</p>
+            <div class="launch-card-tags">
+              <span class="launch-card-tag">🆕 Neuve</span>
+              <span class="launch-card-tag">🔄 Occasion</span>
+              <span class="launch-card-tag">🤖 Estimation IA</span>
+            </div>
+            <div class="launch-card-btn">Déposer une annonce →</div>
+          </a>
+          <a href="pages/analytics.html" class="launch-card lc-dk">
+            <div class="launch-card-ico">📊</div>
+            <h3 class="launch-card-title">Analytics & BI</h3>
+            <p class="launch-card-desc">Tableaux de bord, insights ML, prévisions de ventes.</p>
+            <div class="launch-card-tags">
+              <span class="launch-card-tag">📈 Ventes</span>
+              <span class="launch-card-tag">🤖 ML</span>
+              <span class="launch-card-tag">📉 KPI</span>
+            </div>
+            <div class="launch-card-btn">Explorer →</div>
+          </a>
+        </div>
+      </section>
+
+      <!-- AI TEASER -->
+      <section class="section">
+        <a href="pages/ai.html" class="launch-card lc-dk" style="display:flex;flex-direction:row;align-items:center;gap:16px;padding:20px">
+          <span style="font-size:2.8rem">🤖</span>
+          <div style="flex:1">
+            <h3 class="launch-card-title" style="font-size:1rem">Assistant IA Sènèkura</h3>
+            <p class="launch-card-desc" style="margin:4px 0 0">Analysez vos ventes, estimez votre véhicule, obtenez des recommandations personnalisées.</p>
+          </div>
+          <span style="font-size:1.3rem;color:rgba(255,255,255,.7)">→</span>
+        </a>
+      </section>
+
+      <!-- DELIVERIES -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">🏍️ Vos livraisons</h2>
+          <a href="pages/delivery.html" class="section-link">Voir tout →</a>
+        </div>
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-state-ico">📦</div>
+            <p class="empty-state-title">Aucune livraison pour le moment</p>
+            <p class="empty-state-sub">Commencez votre première expédition et suivez-la en temps réel.</p>
+            <a href="pages/delivery.html" class="btn btn-or btn-sm" style="margin-top:8px">Démarrer une livraison</a>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script>window.SENEKURA_API = "http://localhost:3000/api";</script>
+  <script src="js/api.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/partials.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Flash products
+      const flashRow = document.getElementById('flash-row');
+      DB.products.slice(0, 8).forEach(p => {
+        flashRow.innerHTML += buildProductCardScroll(p);
+      });
+      // Auto preview
+      const autoRow = document.getElementById('auto-preview');
+      DB.vehicles.slice(0, 5).forEach(c => {
+        autoRow.innerHTML += buildCarCardScroll(c);
+      });
+    });
+  </script>
+</body>
+</html>

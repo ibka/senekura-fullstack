@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shop — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-or">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>Explorer le Shop</h1>
+        <p>Trouvez les meilleures offres au Burkina</p>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- Search -->
+      <div style="margin:14px 0 0;">
+        <div class="search-wrap" style="max-width:100%">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="shop-search" placeholder="Rechercher un produit…" oninput="filterProducts()"/>
+          <span style="font-size:.8rem;cursor:pointer;color:var(--or)" onclick="toast('Filtres avancés')">⚙️ Filtres</span>
+        </div>
+      </div>
+
+      <!-- Filter pills -->
+      <div class="filter-row" id="cat-filter">
+        <button class="filter-pill active" data-filter="tout">Tout</button>
+        <button class="filter-pill" data-filter="food">🍔 Food</button>
+        <button class="filter-pill" data-filter="mode">👗 Mode</button>
+        <button class="filter-pill" data-filter="tech">💻 Tech</button>
+        <button class="filter-pill" data-filter="deco">🏺 Déco</button>
+        <button class="filter-pill" data-filter="beaute">💄 Beauté</button>
+      </div>
+
+      <!-- Sort -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <p style="font-size:.78rem;color:var(--g3)" id="product-count">12 produits</p>
+        <select class="form-select" id="sort-select" style="width:auto;padding:6px 28px 6px 10px;font-size:.78rem" onchange="filterProducts()">
+          <option value="default">Trier par</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="discount">Meilleure réduction</option>
+        </select>
+      </div>
+
+      <!-- Products grid -->
+      <div class="grid-2" id="products-grid"></div>
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    let currentFilter = 'tout';
+    let currentSort   = 'default';
+
+    function filterProducts() {
+      currentFilter = document.querySelector('#cat-filter .filter-pill.active')?.dataset.filter || 'tout';
+      currentSort   = document.getElementById('sort-select')?.value || 'default';
+      const query   = document.getElementById('shop-search')?.value.toLowerCase() || '';
+      let list = currentFilter === 'tout' ? [...DB.products] : DB.products.filter(p => p.cat === currentFilter);
+      if (query) list = list.filter(p => p.name.toLowerCase().includes(query) || p.shop.toLowerCase().includes(query));
+      if (currentSort === 'price-asc')  list.sort((a,b) => a.price - b.price);
+      if (currentSort === 'price-desc') list.sort((a,b) => b.price - a.price);
+      if (currentSort === 'discount')   list.sort((a,b) => a.disc - b.disc);
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = list.map(p => buildProductCardGrid(p)).join('');
+      document.getElementById('product-count').textContent = `${list.length} produit${list.length > 1 ? 's' : ''}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initFilterPills('#cat-filter', () => filterProducts());
+      filterProducts();
+    });
+  </script>
+</body>
+</html>

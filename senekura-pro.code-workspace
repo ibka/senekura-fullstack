@@ -1,0 +1,91 @@
+{
+  "folders": [
+    { "name": "🇧🇫 Sènèkura Pro (Root)", "path": "." },
+    { "name": "⚙️  Backend — Node.js API", "path": "backend" },
+    { "name": "🎨 Frontend — HTML/CSS/JS", "path": "frontend" }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "editor.wordWrap": "on",
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "files.autoSave": "onFocusChange",
+    "emmet.includeLanguages": { "javascript": "html" },
+    "liveServer.settings.port": 3001,
+    "liveServer.settings.root": "/frontend",
+    "rest-client.environmentVariables": {
+      "local": {
+        "baseUrl": "http://localhost:3000/api",
+        "token": ""
+      }
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "esbenp.prettier-vscode",
+      "ritwickdey.liveserver",
+      "formulahendry.auto-rename-tag",
+      "christian-kohler.path-intellisense",
+      "pkief.material-icon-theme",
+      "humao.rest-client",
+      "Prisma.prisma",
+      "rangav.vscode-thunder-client",
+      "ms-azuretools.vscode-docker",
+      "bradlc.vscode-tailwindcss",
+      "dbaeumer.vscode-eslint",
+      "ecmel.vscode-html-css"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "🚀 Sènèkura API (Node.js)",
+        "type": "node",
+        "request": "launch",
+        "cwd": "${workspaceFolder}/backend",
+        "program": "${workspaceFolder}/backend/src/app.js",
+        "envFile": "${workspaceFolder}/backend/.env",
+        "runtimeExecutable": "node",
+        "console": "integratedTerminal",
+        "restart": true
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "🚀 Démarrer tout (API + Frontend)",
+        "type": "shell",
+        "command": "npm run dev",
+        "group": { "kind": "build", "isDefault": true },
+        "presentation": { "reveal": "always", "panel": "new" }
+      },
+      {
+        "label": "⚙️  API seulement",
+        "type": "shell",
+        "command": "cd backend && npm run dev",
+        "presentation": { "reveal": "always", "panel": "new" }
+      },
+      {
+        "label": "🗄️  Prisma Studio (DB GUI)",
+        "type": "shell",
+        "command": "npm run db:studio",
+        "presentation": { "reveal": "always", "panel": "new" }
+      },
+      {
+        "label": "🌱 Seed Database",
+        "type": "shell",
+        "command": "npm run db:seed",
+        "presentation": { "reveal": "always" }
+      },
+      {
+        "label": "🐋 Docker Compose Up",
+        "type": "shell",
+        "command": "docker-compose up -d",
+        "presentation": { "reveal": "always" }
+      }
+    ]
+  }
+}

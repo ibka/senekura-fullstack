@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mon Panier — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .cart-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px; border-bottom: 1px solid var(--g2);
+      background: var(--w); transition: var(--t);
+    }
+    .cart-item:hover { background: var(--g1); }
+    .cart-item-img {
+      width: 64px; height: 64px; border-radius: var(--r-md);
+      background: var(--g1); display: flex; align-items: center;
+      justify-content: center; font-size: 1.8rem; flex-shrink: 0;
+      border: 1px solid var(--g2);
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name  { font-size: .9rem; font-weight: 700; color: var(--dk); }
+    .cart-item-shop  { font-size: .72rem; color: var(--g3); margin-top: 2px; }
+    .cart-item-price { font-size: 1rem; font-weight: 800; color: var(--or); margin-top: 5px; }
+    .qty-control { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--g1); border: 1px solid var(--g2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: var(--t);
+      color: var(--g4);
+    }
+    .qty-btn:hover { background: var(--or); color: #fff; border-color: var(--or); }
+    .qty-btn:active { transform: scale(.9); }
+    .qty-val { font-size: .9rem; font-weight: 700; min-width: 20px; text-align: center; color: var(--dk); }
+    .delete-btn { color: var(--error); cursor: pointer; font-size: 1.1rem; flex-shrink: 0; transition: var(--t); padding: 6px; }
+    .delete-btn:hover { color: #c0392b; }
+    .cart-summary {
+      background: var(--w); border-top: 2px solid var(--g2);
+      padding: 18px; position: sticky; bottom: var(--bottomnav);
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .summary-label { font-size: .82rem; color: var(--g3); }
+    .summary-value { font-size: .82rem; font-weight: 600; color: var(--dk); }
+    .summary-total { font-size: 1.2rem; font-weight: 900; color: var(--or); }
+    .promo-bar {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .promo-bar input {
+      flex: 1; padding: 10px 14px; border: 1.5px solid var(--g2);
+      border-radius: var(--r-md); font-size: .82rem; outline: none;
+    }
+    .promo-bar input:focus { border-color: var(--or); }
+    .payment-methods {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .pay-method {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: var(--r-md);
+      border: 1.5px solid var(--g2); cursor: pointer;
+      font-size: .78rem; font-weight: 600; transition: var(--t);
+    }
+    .pay-method.selected { border-color: var(--or); background: var(--or3); color: var(--or2); }
+    .pay-method:hover { border-color: var(--or); }
+    .saved-address {
+      background: var(--g1); border-radius: var(--r-lg); padding: 12px;
+      margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px;
+    }
+    .empty-cart { display: flex; flex-direction: column; align-items: center; padding: 60px 20px; text-align: center; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-or">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Retour</a>
+        <h1>🛒 Mon panier</h1>
+        <p id="cart-count-header">3 articles sélectionnés</p>
+      </div>
+    </div>
+
+    <div class="page-content" style="padding:0">
+
+      <!-- CART ITEMS -->
+      <div id="cart-container"></div>
+
+      <!-- PROMO CODE -->
+      <div style="padding:14px;border-bottom:1px solid var(--g2)">
+        <p style="font-size:.82rem;font-weight:700;color:var(--dk);margin-bottom:8px">🎁 Code promo</p>
+        <div class="promo-bar">
+          <input type="text" placeholder="Ex: SENEKURA10" id="promo-input"/>
+          <button class="btn btn-ghost btn-sm" onclick="applyPromo()">Appliquer</button>
+        </div>
+        <p style="font-size:.72rem;color:var(--g3)">Codes disponibles : SENEKURA10 (-10%) · AUTOKURA (-5%)</p>
+      </div>
+
+      <!-- DELIVERY ADDRESS -->
+      <div style="padding:14px;border-bottom:1px solid var(--g2)">
+        <p style="font-size:.82rem;font-weight:700;color:var(--dk);margin-bottom:8px">📍 Adresse de livraison</p>
+        <div class="saved-address">
+          <span style="font-size:1.2rem">🏠</span>
+          <div style="flex:1">
+            <p style="font-size:.82rem;font-weight:700;color:var(--dk)">Domicile</p>
+            <p style="font-size:.75rem;color:var(--g3);margin-top:2px">Quartier Zogona, Secteur 15, Ouagadougou</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="toast('Changer l\'adresse')">Modifier</button>
+        </div>
+      </div>
+
+      <!-- PAYMENT METHOD -->
+      <div style="padding:14px;border-bottom:1px solid var(--g2)">
+        <p style="font-size:.82rem;font-weight:700;color:var(--dk);margin-bottom:10px">💳 Mode de paiement</p>
+        <div class="payment-methods" id="pay-methods">
+          <div class="pay-method selected" onclick="selectPay(this)">📱 Orange Money</div>
+          <div class="pay-method" onclick="selectPay(this)">📱 Moov Flooz</div>
+          <div class="pay-method" onclick="selectPay(this)">💳 Carte Visa</div>
+          <div class="pay-method" onclick="selectPay(this)">💵 Payer à la livraison</div>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span class="summary-label">Sous-total (3 articles)</span>
+          <span class="summary-value" id="subtotal">19 800 FCFA</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Livraison express</span>
+          <span class="summary-value">1 500 FCFA</span>
+        </div>
+        <div class="summary-row" id="promo-row" style="display:none">
+          <span class="summary-label" style="color:var(--success)">Promo appliquée</span>
+          <span class="summary-value" style="color:var(--success)" id="promo-discount">-0 FCFA</span>
+        </div>
+        <div style="border-top:1px solid var(--g2);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:.88rem;font-weight:700;color:var(--dk)">Total</span>
+          <span class="summary-total" id="total-price">21 300 FCFA</span>
+        </div>
+        <button class="btn btn-or btn-block btn-lg" style="margin-top:12px;border-radius:var(--r-lg)" onclick="checkout()">
+          💳 Payer maintenant
+        </button>
+        <a href="shop.html" class="btn btn-ghost btn-block" style="margin-top:8px;border-radius:var(--r-lg)">
+          Continuer mes achats
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    const CART_ITEMS = [
+      { id:4, name:'Velours nigérien',    shop:'Emeline shop',       price:6000,  qty:2, e:'👗' },
+      { id:8, name:'Shea butter 500g',    shop:'Beauté Naturelle',   price:1200,  qty:1, e:'🧴' },
+      { id:5, name:'Casque réducteur',    shop:'KOOM LA VIMM STORE', price:9000,  qty:1, e:'🎧' },
+    ];
+    let promoApplied = false;
+    let promoRate = 0;
+
+    function renderCart() {
+      const container = document.getElementById('cart-container');
+      if (!CART_ITEMS.length) {
+        container.innerHTML = `<div class="empty-cart">
+          <div style="font-size:3rem">🛒</div>
+          <p style="font-size:1rem;font-weight:700;color:var(--dk)">Votre panier est vide</p>
+          <p style="font-size:.82rem;color:var(--g3)">Ajoutez des produits depuis le shop</p>
+          <a href="shop.html" class="btn btn-or">Explorer le Shop</a>
+        </div>`;
+        return;
+      }
+      container.innerHTML = CART_ITEMS.map((item, idx) => `
+        <div class="cart-item" id="item-${idx}">
+          <div class="cart-item-img">${item.e}</div>
+          <div class="cart-item-info">
+            <p class="cart-item-name">${item.name}</p>
+            <p class="cart-item-shop">${item.shop}</p>
+            <p class="cart-item-price">${fmt(item.price * item.qty)} FCFA</p>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+              <span class="qty-val" id="qty-${idx}">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+              <span style="font-size:.72rem;color:var(--g3)">${fmt(item.price)} FCFA/unité</span>
+            </div>
+          </div>
+          <button class="delete-btn" onclick="removeItem(${idx})" title="Supprimer">🗑️</button>
+        </div>`).join('');
+      updateTotals();
+    }
+
+    function changeQty(idx, delta) {
+      CART_ITEMS[idx].qty = Math.max(1, CART_ITEMS[idx].qty + delta);
+      document.getElementById(`qty-${idx}`).textContent = CART_ITEMS[idx].qty;
+      updateTotals();
+    }
+
+    function removeItem(idx) {
+      CART_ITEMS.splice(idx, 1);
+      renderCart();
+      toast('Article retiré du panier');
+      document.getElementById('cart-count-header').textContent = `${CART_ITEMS.length} article${CART_ITEMS.length > 1 ? 's' : ''}`;
+    }
+
+    function updateTotals() {
+      const sub = CART_ITEMS.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = 1500;
+      const discount = promoApplied ? Math.round(sub * promoRate) : 0;
+      const total = sub + delivery - discount;
+      document.getElementById('subtotal').textContent = fmt(sub) + ' FCFA';
+      document.getElementById('total-price').textContent = fmt(total) + ' FCFA';
+      if (promoApplied) {
+        document.getElementById('promo-row').style.display = 'flex';
+        document.getElementById('promo-discount').textContent = '-' + fmt(discount) + ' FCFA';
+      }
+      // Update price of each item
+      CART_ITEMS.forEach((item, idx) => {
+        const priceEl = document.querySelector(`#item-${idx} .cart-item-price`);
+        if (priceEl) priceEl.textContent = fmt(item.price * item.qty) + ' FCFA';
+      });
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      if (code === 'SENEKURA10') {
+        promoApplied = true; promoRate = 0.10;
+        toast('✅ Code SENEKURA10 appliqué — -10%', 'success');
+        updateTotals();
+      } else if (code === 'AUTOKURA') {
+        promoApplied = true; promoRate = 0.05;
+        toast('✅ Code AUTOKURA appliqué — -5%', 'success');
+        updateTotals();
+      } else {
+        toast('❌ Code promo invalide', 'error');
+      }
+    }
+
+    function selectPay(el) {
+      document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+      el.classList.add('selected');
+      toast('Mode de paiement : ' + el.textContent.trim());
+    }
+
+    function checkout() {
+      const method = document.querySelector('.pay-method.selected')?.textContent || 'Orange Money';
+      toast('✅ Commande validée via ' + method.trim() + ' !');
+      setTimeout(() => { window.location.href = 'orders.html'; }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { renderCart(); });
+  </script>
+</body>
+</html>

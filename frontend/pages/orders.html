@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mes Commandes — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-or">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>📋 Mes Commandes</h1>
+        <p>Suivi de vos achats, livraisons et annonces auto</p>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- FILTER TABS -->
+      <div class="filter-row" id="orders-filter" style="margin-top:16px">
+        <button class="filter-pill active" data-filter="tout">Tout</button>
+        <button class="filter-pill" data-filter="live">🟢 En cours</button>
+        <button class="filter-pill" data-filter="prog">🟡 En préparation</button>
+        <button class="filter-pill" data-filter="done">✅ Livré / Vendu</button>
+      </div>
+
+      <!-- SUMMARY CARDS -->
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card" style="padding:14px;text-align:center">
+          <p style="font-size:1.6rem;font-weight:900;color:var(--or);font-family:var(--font-d)">5</p>
+          <p style="font-size:.75rem;color:var(--g3);font-weight:600">Total commandes</p>
+        </div>
+        <div class="card" style="padding:14px;text-align:center">
+          <p style="font-size:1.6rem;font-weight:900;color:var(--au);font-family:var(--font-d)">3</p>
+          <p style="font-size:.75rem;color:var(--g3);font-weight:600">Ventes auto</p>
+        </div>
+      </div>
+
+      <!-- ORDERS LIST -->
+      <div id="orders-list"></div>
+
+      <!-- QUICK LINKS -->
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+        <a href="shop.html" class="btn btn-ghost btn-block">🛍️ Continuer mes achats</a>
+        <a href="auto.html" class="btn btn-ghost btn-block" style="border-color:var(--au);color:var(--au)">🚗 Voir les véhicules Auto-Kura</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initFilterPills('#orders-filter', (f) => buildOrdersList('orders-list', f));
+      buildOrdersList('orders-list');
+    });
+  </script>
+</body>
+</html>

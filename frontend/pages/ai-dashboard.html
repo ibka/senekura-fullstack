@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IA & ML Dashboard — Sènèkura Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .ml-tab-bar{display:flex;gap:0;background:var(--g1);border-radius:var(--r-lg);padding:4px;margin-bottom:18px;overflow-x:auto}
+    .ml-tab{flex-shrink:0;padding:8px 14px;border-radius:var(--r-md);border:none;font-size:.78rem;font-weight:700;color:var(--g3);background:transparent;cursor:pointer;transition:var(--t);white-space:nowrap}
+    .ml-tab.active{background:var(--w);color:var(--dk);box-shadow:var(--sh-sm)}
+    .ml-panel{display:none} .ml-panel.active{display:block}
+    .insight-card{background:var(--w);border:1px solid var(--g2);border-radius:var(--r-lg);padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;transition:var(--t)}
+    .insight-card:hover{box-shadow:var(--sh-md)}
+    .insight-ico{font-size:1.6rem;flex-shrink:0}
+    .insight-title{font-size:.88rem;font-weight:800;color:var(--dk);margin-bottom:3px}
+    .insight-body{font-size:.78rem;color:var(--g4);line-height:1.55}
+    .priority-pill{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:6px;display:inline-block}
+    .p-high{background:#FAECE7;color:#993C1D} .p-medium{background:#FEF3C7;color:#92400E} .p-low{background:#EAF3DE;color:#3B6D11}
+    .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+    .rec-card{background:var(--w);border:1px solid var(--g2);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:var(--t)}
+    .rec-card:hover{border-color:var(--or);transform:translateY(-2px)}
+    .rec-img{height:90px;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:2rem}
+    .rec-body{padding:8px}
+    .rec-name{font-size:.8rem;font-weight:700;color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rec-price{font-size:.82rem;font-weight:800;color:var(--or);margin-top:2px}
+    .rec-reason{font-size:.68rem;color:var(--g3);margin-top:2px}
+    .forecast-bar-wrap{background:var(--g1);border-radius:var(--r-lg);padding:14px;margin-bottom:10px}
+    .f-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .f-day{font-size:.75rem;font-weight:600;color:var(--g4);min-width:36px}
+    .f-bar-track{flex:1;height:14px;background:var(--g2);border-radius:999px;overflow:hidden;position:relative}
+    .f-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--or4),var(--or));transition:width 1s var(--ease)}
+    .f-val{font-size:.75rem;font-weight:700;color:var(--or);min-width:80px;text-align:right}
+    .f-conf{font-size:.65rem;color:var(--g3)}
+    .seg-card{background:var(--w);border-radius:var(--r-lg);padding:14px;border:1px solid var(--g2);margin-bottom:10px}
+    .seg-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .seg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+    .seg-name{font-size:.88rem;font-weight:800;color:var(--dk)}
+    .seg-bar{height:8px;background:var(--g2);border-radius:999px;overflow:hidden;margin-bottom:4px}
+    .fraud-score-ring{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:4px solid var(--g2);flex-shrink:0}
+    .model-row{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--g2)}
+    .model-row:last-child{border-bottom:none}
+    .model-status{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .s-healthy{background:var(--success)} .s-degraded{background:var(--error)} .s-unknown{background:var(--g3)}
+    .metric-chip{background:var(--g1);border:1px solid var(--g2);border-radius:var(--r-md);padding:4px 10px;font-size:.72rem;font-weight:600;color:var(--g4)}
+    .chat-wrap{display:flex;flex-direction:column;height:420px}
+    .chat-messages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+    .chat-messages::-webkit-scrollbar{width:4px}
+    .msg-bot,.msg-user{display:flex;gap:8px;max-width:88%}
+    .msg-user{align-self:flex-end;flex-direction:row-reverse}
+    .msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+    .av-bot{background:var(--dk);color:#fff} .av-user{background:var(--or);color:#fff;font-size:.7rem;font-weight:700}
+    .msg-bubble{padding:10px 13px;border-radius:14px;font-size:.82rem;line-height:1.55}
+    .bub-bot{background:var(--g1);border:1px solid var(--g2);color:var(--dk);border-bottom-left-radius:3px}
+    .bub-user{background:var(--or);color:#fff;border-bottom-right-radius:3px}
+    .chat-footer{padding:10px;border-top:1px solid var(--g2);display:flex;gap:8px}
+    .chat-input{flex:1;padding:10px 14px;border-radius:999px;border:1.5px solid var(--g2);font-size:.82rem;outline:none;background:var(--g1);font-family:var(--font-body)}
+    .chat-input:focus{border-color:var(--or);background:var(--w)}
+    .chat-send{width:38px;height:38px;border-radius:50%;background:var(--or);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:1rem;transition:var(--t)}
+    .chat-send:hover{background:var(--or2)}
+    .sugg-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}
+    .sugg-btn{background:var(--or3);color:var(--or2);border:1px solid var(--or);border-radius:999px;padding:5px 11px;font-size:.72rem;font-weight:700;cursor:pointer;transition:var(--t)}
+    .sugg-btn:hover{background:var(--or);color:#fff}
+    .typing{display:flex;gap:4px;padding:10px 13px;background:var(--g1);border:1px solid var(--g2);border-radius:14px;border-bottom-left-radius:3px;width:fit-content}
+    .typing span{width:6px;height:6px;border-radius:50%;background:var(--g3);animation:bk 1.2s infinite}
+    .typing span:nth-child(2){animation-delay:.2s} .typing span:nth-child(3){animation-delay:.4s}
+    @keyframes bk{0%,80%,100%{opacity:.4;transform:scale(1)}40%{opacity:1;transform:scale(1.2)}}
+  </style>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-dk">
+      <div class="page-header-inner">
+        <a href="../index.html" class="page-header-back">← Accueil</a>
+        <h1>🤖 IA & ML Dashboard</h1>
+        <p>Sènèkura Intelligence — 5 modèles ML actifs · Claude AI</p>
+      </div>
+    </div>
+
+    <div class="page-content" style="padding-top:18px">
+
+      <!-- KPI RAPIDES ML -->
+      <div class="grid-4" id="ml-kpis" style="margin-bottom:16px"></div>
+
+      <!-- ONGLETS ML -->
+      <div class="ml-tab-bar">
+        <button class="ml-tab active" onclick="switchTab(this,'insights')">💡 Insights IA</button>
+        <button class="ml-tab" onclick="switchTab(this,'chat')">💬 Chat Claude</button>
+        <button class="ml-tab" onclick="switchTab(this,'reco')">🎯 Recommandations</button>
+        <button class="ml-tab" onclick="switchTab(this,'forecast')">📈 Prévisions ML</button>
+        <button class="ml-tab" onclick="switchTab(this,'segment')">👥 Segmentation</button>
+        <button class="ml-tab" onclick="switchTab(this,'fraud')">🛡️ Anti-fraude</button>
+        <button class="ml-tab" onclick="switchTab(this,'mlops')">⚙️ MLOps</button>
+      </div>
+
+      <!-- INSIGHTS IA -->
+      <div class="ml-panel active" id="panel-insights">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:12px">Insights personnalisés — générés par Claude + ML</h3>
+        <div id="insights-list">
+          <div class="empty-state"><div class="empty-state-ico">🤖</div><p class="empty-state-title">Chargement des insights IA…</p></div>
+        </div>
+        <div style="margin-top:12px">
+          <h3 style="font-size:.95rem;font-weight:800;margin-bottom:10px">⚠️ Alertes stock ML</h3>
+          <div id="stock-alerts-list"></div>
+        </div>
+      </div>
+
+      <!-- CHAT CLAUDE -->
+      <div class="ml-panel" id="panel-chat">
+        <div class="card chat-wrap">
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg-bot">
+              <div class="msg-avatar av-bot">🤖</div>
+              <div class="msg-bubble bub-bot">I ni ce ! Je suis Sènè IA, votre assistant ML. Je peux analyser vos données, estimer le prix de vos véhicules, générer des prévisions de ventes et bien plus. Comment puis-je vous aider ?</div>
+            </div>
+          </div>
+          <div class="sugg-row" id="chat-suggestions" style="padding:8px 10px 0">
+            <button class="sugg-btn" onclick="sendSugg(this,'Analyse mes ventes du mois et donne-moi les top produits')">📊 Analyse ventes</button>
+            <button class="sugg-btn" onclick="sendSugg(this,'Quels produits devrais-je commander en priorité ?')">🏆 Top produits</button>
+            <button class="sugg-btn" onclick="sendSugg(this,'Prévisions pour les 7 prochains jours')">📈 Prévisions 7j</button>
+            <button class="sugg-btn" onclick="sendSugg(this,'Conseils pour optimiser mes livraisons au Burkina')">🏍️ Livraisons</button>
+            <button class="sugg-btn" onclick="sendSugg(this,'Comment augmenter mon panier moyen ?')">💰 Panier moyen</button>
+          </div>
+          <div class="chat-footer">
+            <input class="chat-input" id="chat-inp" placeholder="Posez votre question en français ou bambara…"
+                   onkeydown="if(event.key==='Enter') sendChat()"/>
+            <button class="chat-send" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECOMMANDATIONS ML -->
+      <div class="ml-panel" id="panel-reco">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:6px">Produits recommandés — Collaborative Filtering + Content-Based</h3>
+        <p style="font-size:.78rem;color:var(--g3);margin-bottom:12px">Algorithme hybride pondéré selon votre historique et les clients similaires</p>
+        <div class="rec-grid" id="reco-grid"></div>
+        <div style="margin-top:12px">
+          <h3 style="font-size:.95rem;font-weight:800;margin-bottom:10px">🚗 Véhicules recommandés — Auto-Kura</h3>
+          <div class="grid-2" id="vehicle-reco-grid"></div>
+        </div>
+      </div>
+
+      <!-- PRÉVISIONS ML -->
+      <div class="ml-panel" id="panel-forecast">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:4px">Prévisions de ventes — WMA + Décomposition saisonnière</h3>
+        <p style="font-size:.78rem;color:var(--g3);margin-bottom:14px">Moyenne Mobile Pondérée + ajustements jours fériés et jours de paie burkinabè</p>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <button class="filter-pill active" onclick="loadForecast(7,this)">7 jours</button>
+          <button class="filter-pill" onclick="loadForecast(14,this)">14 jours</button>
+          <button class="filter-pill" onclick="loadForecast(30,this)">30 jours</button>
+        </div>
+        <div id="forecast-bars" class="forecast-bar-wrap"></div>
+        <div id="forecast-summary" class="card" style="padding:14px;margin-top:10px"></div>
+        <div style="margin-top:16px">
+          <h3 style="font-size:.95rem;font-weight:800;margin-bottom:10px">📦 Prévisions par catégorie</h3>
+          <div id="forecast-cats"></div>
+        </div>
+      </div>
+
+      <!-- SEGMENTATION -->
+      <div class="ml-panel" id="panel-segment">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:4px">Votre profil client — RFM Scoring</h3>
+        <p style="font-size:.78rem;color:var(--g3);margin-bottom:14px">Recency · Frequency · Monetary — Mis à jour en temps réel</p>
+        <div id="my-segment" class="card" style="padding:16px;margin-bottom:14px"></div>
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:10px">Distribution des segments — plateforme Sènèkura</h3>
+        <div id="all-segments"></div>
+      </div>
+
+      <!-- ANTI-FRAUDE -->
+      <div class="ml-panel" id="panel-fraud">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:4px">Analyse anti-fraude — Isolation Forest</h3>
+        <p style="font-size:.78rem;color:var(--g3);margin-bottom:14px">Score de risque calculé à chaque transaction — règles métier + ML</p>
+        <div class="card" style="padding:16px;margin-bottom:14px">
+          <h4 style="font-size:.88rem;font-weight:700;margin-bottom:10px">🔍 Simuler une analyse de transaction</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Montant (FCFA)</label>
+              <input class="form-input" type="number" id="fraud-amount" value="25000" placeholder="25000"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mode de paiement</label>
+              <select class="form-select" id="fraud-method">
+                <option value="orange_money">Orange Money</option>
+                <option value="moov">Moov Flooz</option>
+                <option value="card">Carte Visa</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-or" onclick="runFraudCheck()">Analyser la transaction</button>
+          <div id="fraud-result" style="margin-top:12px"></div>
+        </div>
+        <div class="card" style="padding:16px">
+          <h4 style="font-size:.88rem;font-weight:700;margin-bottom:10px">📊 Rapport fraude global (30 jours)</h4>
+          <div id="fraud-report"></div>
+        </div>
+      </div>
+
+      <!-- MLOPS -->
+      <div class="ml-panel" id="panel-mlops">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:4px">MLOps — Monitoring des modèles</h3>
+        <p style="font-size:.78rem;color:var(--g3);margin-bottom:14px">Santé, performances, drift des données, recommandations de maintenance</p>
+        <div id="mlops-models" class="card" style="padding:0;margin-bottom:14px;overflow:hidden"></div>
+        <div id="mlops-drift" class="card" style="padding:14px;margin-bottom:14px"></div>
+        <div id="mlops-alerts"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    const API = window.SENEKURA_API || 'http://localhost:3000/api';
+    const token = () => localStorage.getItem('snk_token');
+    const headers = () => ({ 'Content-Type':'application/json', ...(token()?{Authorization:`Bearer ${token()}`}:{}) });
+    const apiGet  = (path) => fetch(`${API}${path}`, { headers: headers() }).then(r => r.json());
+    const apiPost = (path, body) => fetch(`${API}${path}`, { method:'POST', headers:headers(), body:JSON.stringify(body) }).then(r => r.json());
+
+    // ── Tab switching ──
+    function switchTab(btn, panel) {
+      document.querySelectorAll('.ml-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.ml-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${panel}`).classList.add('active');
+      loadPanel(panel);
+    }
+
+    const loaded = new Set();
+    function loadPanel(panel) {
+      if (loaded.has(panel)) return;
+      loaded.add(panel);
+      switch(panel) {
+        case 'insights':  loadInsights(); break;
+        case 'reco':      loadRecommendations(); break;
+        case 'forecast':  loadForecast(7); break;
+        case 'segment':   loadSegments(); break;
+        case 'fraud':     loadFraudReport(); break;
+        case 'mlops':     loadMLOps(); break;
+      }
+    }
+
+    // ── ML KPIs ──
+    async function loadMLKPIs() {
+      const kpiEl = document.getElementById('ml-kpis');
+      try {
+        const data = await apiGet('/ai/insights');
+        const kpis = data.pipeline?.kpis || {};
+        kpiEl.innerHTML = [
+          { label:'CA total', value: kpis.totalCA ? (kpis.totalCA/1000).toFixed(0)+'K FCFA' : '—', trend:'+12.4%', up:true },
+          { label:'Commandes', value: kpis.frequency || '—', trend:'+8.1%', up:true },
+          { label:'Segment RFM', value: kpis.segment || '—', trend:'', up:true },
+          { label:'Panier moyen', value: kpis.avgBasket ? (kpis.avgBasket/1000).toFixed(1)+'K' : '—', trend:'+5%', up:true },
+        ].map(k => `
+          <div class="card stat-card">
+            <p class="stat-card-label">${k.label}</p>
+            <p class="stat-card-value">${k.value}</p>
+            ${k.trend ? `<p class="stat-card-trend ${k.up?'up':'down'}">${k.up?'↑':'↓'} ${k.trend}</p>` : ''}
+          </div>`).join('');
+      } catch {
+        kpiEl.innerHTML = ['CA total','Commandes','Segment RFM','Panier moyen'].map(l => `
+          <div class="card stat-card"><p class="stat-card-label">${l}</p><p class="stat-card-value">—</p></div>`).join('');
+      }
+    }
+
+    // ── Insights ──
+    async function loadInsights() {
+      const el = document.getElementById('insights-list');
+      const sa = document.getElementById('stock-alerts-list');
+      try {
+        const [insData, alertData] = await Promise.all([
+          apiGet('/ai/insights'),
+          apiGet('/ai/stock-alerts'),
+        ]);
+        const insights = insData.insights || [];
+        el.innerHTML = insights.map(i => `
+          <div class="insight-card">
+            <span class="insight-ico">${i.icon}</span>
+            <div>
+              <p class="insight-title">${i.title}</p>
+              <p class="insight-body">${i.body}</p>
+              <span class="priority-pill p-${i.priority}">${i.priority}</span>
+            </div>
+          </div>`).join('') || '<p style="color:var(--g3);font-size:.82rem">Aucun insight disponible.</p>';
+
+        const alerts = alertData.alerts || [];
+        sa.innerHTML = alerts.length ? alerts.map(a => `
+          <div class="card" style="padding:12px;margin-bottom:8px;border-left:3px solid ${a.urgency==='critical'?'var(--error)':a.urgency==='high'?'var(--warning)':'var(--au)'}">
+            <p style="font-size:.82rem;font-weight:700;color:var(--dk)">${a.name}</p>
+            <p style="font-size:.75rem;color:var(--g3);margin-top:2px">${a.action}</p>
+            <p style="font-size:.72rem;margin-top:4px;color:${a.urgency==='critical'?'var(--error)':'var(--g4)'}">Stock : ${a.stock} unités · Rupture dans ${a.daysOfStock}j</p>
+          </div>`).join('') : '<p style="font-size:.82rem;color:var(--success)">✅ Tous les stocks sont en bon état.</p>';
+      } catch {
+        el.innerHTML = '<p style="color:var(--g3);font-size:.82rem">⚠️ Démarrez le backend pour activer les insights ML.</p>';
+      }
+    }
+
+    // ── Chat Claude ──
+    const chatHistory = [];
+    function appendMsg(role, content) {
+      const c = document.getElementById('chat-messages');
+      const isUser = role === 'user';
+      c.innerHTML += `
+        <div class="msg-${isUser?'user':'bot'}">
+          <div class="msg-avatar ${isUser?'av-user':'av-bot'}">${isUser?'IB':'🤖'}</div>
+          <div class="msg-bubble ${isUser?'bub-user':'bub-bot'}">${content.replace(/\n/g,'<br>')}</div>
+        </div>`;
+      c.scrollTop = c.scrollHeight;
+      chatHistory.push({ role, content });
+    }
+    function showTyping() {
+      const c = document.getElementById('chat-messages');
+      c.innerHTML += `<div class="msg-bot" id="typing-ind"><div class="msg-avatar av-bot">🤖</div><div class="typing"><span></span><span></span><span></span></div></div>`;
+      c.scrollTop = c.scrollHeight;
+    }
+    function removeTyping() { document.getElementById('typing-ind')?.remove(); }
+
+    async function sendChat() {
+      const inp = document.getElementById('chat-inp');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = '';
+      document.getElementById('chat-suggestions').style.display = 'none';
+      appendMsg('user', msg);
+      showTyping();
+      try {
+        const data = await apiPost('/ai/chat', { message: msg, history: chatHistory.slice(-10) });
+        removeTyping();
+        appendMsg('assistant', data.reply || 'Désolé, erreur de réponse.');
+      } catch {
+        removeTyping();
+        appendMsg('assistant', 'Erreur de connexion. Vérifiez que le backend est démarré.');
+      }
+    }
+    function sendSugg(btn, msg) {
+      btn.remove();
+      document.getElementById('chat-inp').value = msg;
+      sendChat();
+    }
+
+    // ── Recommandations ──
+    async function loadRecommendations() {
+      const grid  = document.getElementById('reco-grid');
+      const vGrid = document.getElementById('vehicle-reco-grid');
+      try {
+        const data = await apiGet('/ai/recommendations?limit=8');
+        const recs = data.recommendations || [];
+        const EMOJIS = { mode:'👗', food:'🍔', tech:'💻', deco:'🏺', beaute:'🧴' };
+        grid.innerHTML = recs.map(r => {
+          const p = r.product;
+          if (!p) return '';
+          return `
+            <div class="rec-card" onclick="toast('🛒 ${p.name} ajouté au panier !')">
+              <div class="rec-img">${EMOJIS[p.category]||'📦'}</div>
+              <div class="rec-body">
+                <p class="rec-name">${p.name}</p>
+                <p class="rec-price">${p.price?.toLocaleString('fr-FR')} FCFA</p>
+                <p class="rec-reason">${r.label||'Recommandé'}</p>
+              </div>
+            </div>`;
+        }).join('') || '<p style="color:var(--g3);font-size:.82rem">Aucune recommandation disponible.</p>';
+
+        // Véhicules simulés
+        vGrid.innerHTML = `
+          <div class="car-card"><div class="car-card-img"><span>🛻</span><span class="tag tag-occ" style="position:absolute;top:7px;left:7px;font-size:.65rem">OCC.</span></div>
+            <div class="car-body"><p class="car-card-make">Toyota</p><p class="car-card-name">Hilux Double Cabine</p><p class="car-card-specs">2022 · 45 000 km · Diesel</p><p class="car-card-price">12 500 000 FCFA</p><p class="car-card-loc">📍 Ouagadougou</p></div></div>
+          <div class="car-card"><div class="car-card-img"><span>🚙</span><span class="tag tag-new" style="position:absolute;top:7px;left:7px;font-size:.65rem">NEUF</span></div>
+            <div class="car-body"><p class="car-card-make">Hyundai</p><p class="car-card-name">Tucson 2.0 GDI</p><p class="car-card-specs">2024 · Neuf · Essence</p><p class="car-card-price">16 500 000 FCFA</p><p class="car-card-loc">📍 Bobo-Dioulasso</p></div></div>`;
+      } catch {
+        grid.innerHTML = '<p style="color:var(--g3);font-size:.82rem">⚠️ Backend requis pour les recommandations ML.</p>';
+      }
+    }
+
+    // ── Prévisions ──
+    async function loadForecast(horizon, btn = null) {
+      if (btn) {
+        document.querySelectorAll('#panel-forecast .filter-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const el = document.getElementById('forecast-bars');
+      const sum = document.getElementById('forecast-summary');
+      const cats = document.getElementById('forecast-cats');
+      el.innerHTML = '<p style="color:var(--g3);font-size:.82rem">Calcul des prévisions ML…</p>';
+      try {
+        const data = await apiGet(`/ai/forecast?horizon=${horizon}`);
+        const preds = data.predictions || [];
+        const maxVal = Math.max(...preds.map(p => p.high || p.predicted), 1);
+        el.innerHTML = preds.map(p => {
+          const pct = Math.round(p.predicted / maxVal * 100);
+          const confColor = p.confidence === 'high' ? 'var(--or)' : p.confidence === 'medium' ? 'var(--au)' : 'var(--g3)';
+          return `<div class="f-bar-row">
+            <span class="f-day">${new Date(p.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})}</span>
+            <div class="f-bar-track">
+              <div class="f-bar-fill" style="width:${pct}%;background:${confColor}"></div>
+            </div>
+            <span class="f-val">${(p.predicted/1000).toFixed(0)}K FCFA</span>
+            <span class="f-conf">${p.confidence}</span>
+          </div>`;
+        }).join('');
+
+        const s = data.summary || {};
+        sum.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+            <div><p style="font-size:.72rem;color:var(--g3);font-weight:600">CA PRÉVU TOTAL</p><p style="font-size:1.1rem;font-weight:800;color:var(--or)">${(s.totalPredicted/1000).toFixed(0)}K FCFA</p></div>
+            <div><p style="font-size:.72rem;color:var(--g3);font-weight:600">MOYENNE JOURNALIÈRE</p><p style="font-size:1.1rem;font-weight:800;color:var(--dk)">${(s.avgDaily/1000).toFixed(0)}K FCFA</p></div>
+            <div><p style="font-size:.72rem;color:var(--g3);font-weight:600">PRÉCISION MODÈLE</p><p style="font-size:1.1rem;font-weight:800;color:var(--tl)">${data.modelInfo?.accuracy || '—'}</p></div>
+          </div>`;
+
+        cats.innerHTML = '<p style="color:var(--g3);font-size:.82rem">Prévisions par catégorie disponibles avec suffisamment de données historiques.</p>';
+      } catch {
+        el.innerHTML = '<p style="color:var(--g3);font-size:.82rem">⚠️ Backend requis pour les prévisions ML.</p>';
+      }
+    }
+
+    // ── Segments ──
+    async function loadSegments() {
+      const myEl  = document.getElementById('my-segment');
+      const allEl = document.getElementById('all-segments');
+      try {
+        const [myData, allData] = await Promise.all([
+          apiGet('/ai/segment'),
+          apiGet('/ai/segments'),
+        ]);
+        const p = myData.profile || {};
+        myEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:48px;height:48px;border-radius:50%;background:${p.color||'var(--or)'};display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;flex-shrink:0">🏅</div>
+            <div style="flex:1">
+              <p style="font-size:1rem;font-weight:800;color:var(--dk)">${p.label||p.segment||'—'}</p>
+              <p style="font-size:.78rem;color:var(--g3);margin-top:2px">${p.description||''}</p>
+            </div>
+            <div style="text-align:right">
+              <p style="font-size:1.2rem;font-weight:900;color:var(--or)">${p.rfm?.total||0}/15</p>
+              <p style="font-size:.72rem;color:var(--g3)">Score RFM</p>
+            </div>
+          </div>
+          ${p.rfm ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
+            <div class="seg-card" style="margin:0"><p style="font-size:.72rem;color:var(--g3);font-weight:600">RECENCE</p><p style="font-size:1.2rem;font-weight:800">${p.rfm.recency?.score||'—'}/5</p><p style="font-size:.72rem;color:var(--g3)">${p.rfm.recency?.label||''}</p></div>
+            <div class="seg-card" style="margin:0"><p style="font-size:.72rem;color:var(--g3);font-weight:600">FRÉQUENCE</p><p style="font-size:1.2rem;font-weight:800">${p.rfm.frequency?.score||'—'}/5</p><p style="font-size:.72rem;color:var(--g3)">${p.rfm.frequency?.label||''}</p></div>
+            <div class="seg-card" style="margin:0"><p style="font-size:.72rem;color:var(--g3);font-weight:600">MONTANT</p><p style="font-size:1.2rem;font-weight:800">${p.rfm.monetary?.score||'—'}/5</p><p style="font-size:.72rem;color:var(--g3)">${p.rfm.monetary?.label||''}</p></div>
+          </div>` : ''}
+          ${p.crmActions ? `<div style="background:var(--or3);border-radius:var(--r-md);padding:10px;margin-top:12px"><p style="font-size:.78rem;font-weight:700;color:var(--or2)">💡 Action CRM recommandée</p><p style="font-size:.78rem;color:var(--g4);margin-top:3px">${p.crmActions}</p></div>` : ''}`;
+
+        const segs = allData.segments || [];
+        allEl.innerHTML = segs.map(s => `
+          <div class="seg-card">
+            <div class="seg-header">
+              <div class="seg-dot" style="background:${s.color}"></div>
+              <p class="seg-name">${s.label}</p>
+              <span style="margin-left:auto;font-size:.78rem;font-weight:700">${s.count} clients (${s.pct}%)</span>
+            </div>
+            <div class="seg-bar"><div style="height:100%;width:${s.pct}%;background:${s.color};border-radius:999px"></div></div>
+            <p style="font-size:.75rem;color:var(--g3);margin-top:4px">${s.description} · CA : ${(s.revenue/1000).toFixed(0)}K FCFA (${s.revenuePct}%)</p>
+            <p style="font-size:.72rem;color:var(--g4);margin-top:3px">💡 ${s.action}</p>
+          </div>`).join('') || '<p style="color:var(--g3);font-size:.82rem">Aucune donnée de segmentation.</p>';
+      } catch {
+        myEl.innerHTML = '<p style="color:var(--g3);font-size:.82rem">⚠️ Backend requis pour la segmentation RFM.</p>';
+      }
+    }
+
+    // ── Anti-fraude ──
+    async function runFraudCheck() {
+      const amount = parseFloat(document.getElementById('fraud-amount').value) || 25000;
+      const method = document.getElementById('fraud-method').value;
+      const el     = document.getElementById('fraud-result');
+      el.innerHTML = '<p style="color:var(--g3);font-size:.82rem">Analyse en cours…</p>';
+      try {
+        const data = await apiPost('/ai/fraud-check', { amount, paymentMethod: method });
+        const score = data.riskScore || 0;
+        const color = data.decision === 'BLOCK' ? 'var(--error)' : data.decision === 'REVIEW' ? 'var(--warning)' : 'var(--success)';
+        el.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px;margin-top:10px">
+            <div class="fraud-score-ring" style="border-color:${color}">
+              <p style="font-size:1.3rem;font-weight:900;color:${color}">${score}</p>
+              <p style="font-size:.65rem;color:var(--g3)">/100</p>
+            </div>
+            <div>
+              <p style="font-size:1rem;font-weight:800;color:${color}">${data.decision}</p>
+              <p style="font-size:.78rem;color:var(--g4);margin-top:3px;max-width:280px">${data.recommendation||''}</p>
+              ${(data.riskFactors||[]).map(f => `<p style="font-size:.72rem;color:var(--g3);margin-top:2px">• ${f.rule} (+${f.score}pts) — ${f.detail}</p>`).join('')}
+            </div>
+          </div>`;
+      } catch {
+        el.innerHTML = '<p style="color:var(--error);font-size:.82rem">⚠️ Backend requis pour l\'analyse anti-fraude.</p>';
+      }
+    }
+    async function loadFraudReport() {
+      const el = document.getElementById('fraud-report');
+      try {
+        const data = await apiGet('/ai/mlops');
+        const fraud = data.health?.models?.find(m => m.id === 'fraud') || {};
+        el.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div><p style="font-size:.72rem;color:var(--g3);font-weight:600">TRANSACTIONS</p><p style="font-size:1.1rem;font-weight:800">${fraud.predictions||0}</p></div>
+            <div><p style="font-size:.72rem;color:var(--g3);font-weight:600">BLOQUÉES</p><p style="font-size:1.1rem;font-weight:800;color:var(--error)">${fraud.metrics?.blocked||0}</p></div>
+            <div><p style="font-size:.72rem;color:var(--g3);font-weight:600">EN RÉVISION</p><p style="font-size:1.1rem;font-weight:800;color:var(--warning)">${fraud.metrics?.reviewed||0}</p></div>
+          </div>`;
+      } catch {
+        el.innerHTML = '<p style="color:var(--g3);font-size:.82rem">⚠️ Backend requis.</p>';
+      }
+    }
+
+    // ── MLOps ──
+    async function loadMLOps() {
+      const modelsEl = document.getElementById('mlops-models');
+      const driftEl  = document.getElementById('mlops-drift');
+      const alertsEl = document.getElementById('mlops-alerts');
+      try {
+        const data = await apiGet('/ai/mlops');
+        const models = data.health?.models || [];
+        modelsEl.innerHTML = models.map(m => `
+          <div class="model-row">
+            <div class="model-status ${m.status==='healthy'?'s-healthy':m.status==='degraded'?'s-degraded':'s-unknown'}"></div>
+            <div style="flex:1;min-width:0">
+              <p style="font-size:.82rem;font-weight:700;color:var(--dk)">${m.name}</p>
+              <p style="font-size:.72rem;color:var(--g3)">v${m.version} · ${m.predictions} prédictions</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <span class="metric-chip">⏱ ${m.avgLatencyMs}ms</span>
+              <span class="metric-chip">${m.status}</span>
+              ${Object.entries(m.metrics||{}).slice(0,2).map(([k,v]) => `<span class="metric-chip">${k}: ${typeof v==='number'?Math.round(v*100)/100:v}</span>`).join('')}
+            </div>
+          </div>`).join('');
+
+        const drift = data.drift || {};
+        driftEl.innerHTML = `
+          <h4 style="font-size:.88rem;font-weight:700;margin-bottom:10px">📊 Détection de drift des données</h4>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:2rem">${drift.driftDetected?'⚠️':'✅'}</div>
+            <div>
+              <p style="font-size:.88rem;font-weight:700;color:${drift.driftDetected?'var(--error)':'var(--success)'}">${drift.driftDetected?'Drift détecté':'Distribution stable'}</p>
+              <p style="font-size:.78rem;color:var(--g3);margin-top:2px">${drift.recommendation||''}</p>
+              ${drift.psi !== undefined ? `<p style="font-size:.72rem;color:var(--g3);margin-top:2px">PSI = ${drift.psi} · ${drift.recentCount||0} transactions récentes</p>` : ''}
+            </div>
+          </div>`;
+
+        const alerts = data.alerts || [];
+        alertsEl.innerHTML = alerts.length ? `
+          <h4 style="font-size:.88rem;font-weight:700;margin-bottom:10px">🚨 Alertes MLOps</h4>
+          ${alerts.map(a => `
+            <div class="card" style="padding:10px;margin-bottom:8px;border-left:3px solid ${a.level==='error'?'var(--error)':'var(--warning)'}">
+              <p style="font-size:.82rem;font-weight:700">${a.model} — ${a.msg}</p>
+            </div>`).join('')}` : `<div class="card" style="padding:12px"><p style="color:var(--success);font-size:.82rem">✅ Aucune alerte MLOps active.</p></div>`;
+      } catch {
+        modelsEl.innerHTML = '<div style="padding:14px"><p style="color:var(--g3);font-size:.82rem">⚠️ Backend requis pour le monitoring MLOps.</p></div>';
+      }
+    }
+
+    // ── Init ──
+    document.addEventListener('DOMContentLoaded', () => {
+      loadMLKPIs();
+      loadInsights();
+    });
+  </script>
+</body>
+</html>

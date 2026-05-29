@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Détail véhicule — Auto-Kura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div id="car-detail"></div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = parseInt(params.get('id')) || 1;
+      const c = DB.vehicles.find(v => v.id === id) || DB.vehicles[0];
+      document.title = `${c.make} ${c.name} — Auto-Kura Sènèkura`;
+
+      const condTag = c.cond === 'neuf'
+        ? `<span class="tag tag-new">🆕 NEUF</span>`
+        : `<span class="tag tag-occ">🔄 OCCASION</span>`;
+
+      const verifiedBadge = c.verified
+        ? `<span class="tag tag-tl" style="margin-left:6px;font-size:.65rem">✅ Vérifié</span>` : '';
+
+      document.getElementById('car-detail').innerHTML = `
+        <div class="car-detail-img" style="position:relative">
+          <span>${c.e}</span>
+          <div style="position:absolute;bottom:14px;left:16px;display:flex;gap:6px">
+            ${condTag}
+            <span class="tag tag-dk">${c.year}</span>
+            <span class="tag tag-dk">${c.carb}</span>
+          </div>
+          <button onclick="toast('❤️ Sauvegardé dans vos favoris')"
+            style="position:absolute;top:14px;right:16px;background:rgba(255,255,255,.85);border:none;border-radius:50%;width:38px;height:38px;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center">🤍</button>
+        </div>
+
+        <div class="car-detail-body">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <p class="car-detail-brand">${c.make}</p>
+            ${verifiedBadge}
+          </div>
+          <h1 class="car-detail-name">${c.name}</h1>
+          <p class="car-detail-price">${fmt(c.price)} FCFA</p>
+
+          <div class="car-specs-grid">
+            <div class="car-spec-item">
+              <p class="car-spec-label">📅 Année</p>
+              <p class="car-spec-value">${c.year}</p>
+            </div>
+            <div class="car-spec-item">
+              <p class="car-spec-label">🛣️ Kilométrage</p>
+              <p class="car-spec-value">${c.cond==='neuf' ? '0 km' : fmt(c.km)+' km'}</p>
+            </div>
+            <div class="car-spec-item">
+              <p class="car-spec-label">⛽ Carburant</p>
+              <p class="car-spec-value">${c.carb.charAt(0).toUpperCase()+c.carb.slice(1)}</p>
+            </div>
+            <div class="car-spec-item">
+              <p class="car-spec-label">🎨 Couleur</p>
+              <p class="car-spec-value">${c.color}</p>
+            </div>
+            <div class="car-spec-item">
+              <p class="car-spec-label">🚗 Type</p>
+              <p class="car-spec-value">${{sedan:'Berline',suv:'SUV / 4x4',pickup:'Pick-up',moto:'Moto',minibus:'Minibus'}[c.type]||c.type}</p>
+            </div>
+            <div class="car-spec-item">
+              <p class="car-spec-label">📍 Localisation</p>
+              <p class="car-spec-value">${c.loc}</p>
+            </div>
+          </div>
+
+          <h3 style="font-size:.95rem;margin-bottom:8px">Description</h3>
+          <p class="car-desc">${c.desc}</p>
+
+          <div class="car-seller">
+            <div class="car-seller-av">${c.seller.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+            <div>
+              <p class="car-seller-name">${c.seller}</p>
+              <p class="car-seller-info">📍 ${c.loc}</p>
+              <p class="car-seller-rating">${c.rating} · Vendeur vérifié ✓</p>
+            </div>
+            <button onclick="toast('👤 Profil de ${c.seller}')"
+              style="margin-left:auto;background:var(--g1);border:1px solid var(--g2);border-radius:var(--r-md);padding:7px 12px;font-size:.75rem;font-weight:700;cursor:pointer">
+              Voir profil
+            </button>
+          </div>
+
+          <div class="car-cta-row">
+            <button class="btn btn-au btn-lg" onclick="toast('📞 Appel vers ${c.seller}…')">
+              📞 Appeler
+            </button>
+            <button class="btn btn-or btn-lg" onclick="toast('💬 Message à ${c.seller}')">
+              💬 Message
+            </button>
+          </div>
+
+          <div style="margin-top:12px">
+            <button class="btn btn-ghost btn-block" onclick="toast('📤 Annonce partagée !')">
+              📤 Partager cette annonce
+            </button>
+          </div>
+
+          <!-- Similar vehicles -->
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">🚗 Véhicules similaires</h2>
+              <a href="auto.html" class="section-link">Tout voir →</a>
+            </div>
+            <div class="scroll-row" id="similar-cars"></div>
+          </div>
+        </div>
+      `;
+
+      // Similar cars
+      const similar = DB.vehicles.filter(v => v.id !== c.id && (v.type === c.type || v.make === c.make)).slice(0,4);
+      document.getElementById('similar-cars').innerHTML = similar.map(v => buildCarCardScroll(v)).join('');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-05-23T00:37:03.629916",
+  "vehicle_model": {
+    "r2": 0.6591,
+    "rmse": 1.68,
+    "mape_test": 28.33
+  },
+  "time_series": {
+    "n_days": 180,
+    "stats": {
+      "n": 180,
+      "mean": 78820.39,
+      "median": 76246.0,
+      "std": 25780.31,
+      "min": 32377,
+      "max": 179964,
+      "q1": 61028,
+      "q3": 92444,
+      "iqr": 31416,
+      "skewness": 0.821,
+      "cv": 32.71
+    },
+    "seasonality": {
+      "weekday_indices": {
+        "Mercredi": 0.898,
+        "Jeudi": 1.001,
+        "Vendredi": 1.175,
+        "Samedi": 1.387,
+        "Dimanche": 1.085,
+        "Lundi": 0.597,
+        "Mardi": 0.835
+      },
+      "peak_day": "Samedi",
+      "low_day": "Lundi",
+      "overall_mean": 78820.39
+    }
+  },
+  "segmentation": {
+    "inertia": 28.5022,
+    "silhouette": 0.2817,
+    "distribution": {
+      "1": 66,
+      "0": 55,
+      "3": 64,
+      "4": 71,
+      "2": 44
+    }
+  }
+}

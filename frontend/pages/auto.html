@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auto-Kura — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <!-- AUTO HERO -->
+    <section class="hero hero-auto">
+      <div class="hero-inner">
+        <a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:700;margin-bottom:12px">← Accueil</a>
+        <h1 style="font-size:1.8rem;font-weight:900;margin-bottom:6px">🚗 Auto-Kura</h1>
+        <p style="font-size:.82rem;opacity:.82;margin-bottom:14px">Achetez ou vendez votre véhicule au Burkina Faso</p>
+        <div class="hero-stats">
+          <span class="hero-chip">🚗 127 véhicules</span>
+          <span class="hero-chip">🆕 34 neufs</span>
+          <span class="hero-chip">🔄 93 occasions</span>
+          <span class="hero-chip">✅ Vendeurs vérifiés</span>
+        </div>
+        <div class="search-wrap" style="background:rgba(255,255,255,.92);border:none;margin-top:16px;">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="auto-search" placeholder="Marque, modèle, année, localisation…" oninput="renderCars()"/>
+          <button style="background:var(--au);color:#fff;border:none;border-radius:var(--r-full);padding:5px 14px;font-size:.78rem;font-weight:700;cursor:pointer" onclick="renderCars()">Chercher</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-content">
+      <!-- FILTER PILLS -->
+      <div class="filter-row" id="auto-filter">
+        <button class="filter-pill active-au" data-filter="tout" style="--or:var(--au)">Tout</button>
+        <button class="filter-pill" data-filter="neuf">🆕 Neuf</button>
+        <button class="filter-pill" data-filter="occasion">🔄 Occasion</button>
+        <button class="filter-pill" data-filter="sedan">🚗 Berline</button>
+        <button class="filter-pill" data-filter="suv">🚙 SUV / 4x4</button>
+        <button class="filter-pill" data-filter="pickup">🛻 Pick-up</button>
+        <button class="filter-pill" data-filter="moto">🏍️ Moto</button>
+      </div>
+
+      <!-- BUDGET SLIDER -->
+      <div style="display:flex;align-items:center;gap:12px;padding:6px 0 14px;">
+        <span style="font-size:.78rem;font-weight:700;color:var(--g4);flex-shrink:0">Budget max :</span>
+        <input type="range" min="500000" max="30000000" step="500000" value="30000000" id="budget-range"
+               style="flex:1;accent-color:var(--au)" oninput="updateBudgetLabel(this.value);renderCars()"/>
+        <span style="font-size:.78rem;font-weight:800;color:var(--au);min-width:88px;text-align:right" id="budget-label">Tout budget</span>
+      </div>
+
+      <!-- SORT + COUNT -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <p style="font-size:.78rem;color:var(--g3)" id="auto-count">8 véhicules</p>
+        <select class="form-select" id="auto-sort" style="width:auto;padding:6px 28px 6px 10px;font-size:.78rem" onchange="renderCars()">
+          <option value="default">Trier par</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="year">Plus récent</option>
+          <option value="km">Moins de km</option>
+        </select>
+      </div>
+
+      <!-- CARS GRID -->
+      <div class="grid-2" id="cars-grid"></div>
+
+      <!-- SELL CTA -->
+      <div style="margin-top:20px;">
+        <a href="auto-sell.html" class="btn btn-au btn-block btn-lg" style="border-radius:var(--r-lg)">
+          🚗 Vendre mon véhicule sur Auto-Kura →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    let activeCatFilter = 'tout';
+
+    function updateBudgetLabel(val) {
+      const n = parseInt(val);
+      document.getElementById('budget-label').textContent =
+        n >= 30000000 ? 'Tout budget' : (n/1000000).toFixed(1) + ' M FCFA';
+    }
+
+    function renderCars() {
+      activeCatFilter = document.querySelector('#auto-filter .filter-pill.active-au, #auto-filter .filter-pill.active')?.dataset.filter || 'tout';
+      const budget = parseInt(document.getElementById('budget-range')?.value) || 30000000;
+      const query  = document.getElementById('auto-search')?.value.toLowerCase() || '';
+      const sort   = document.getElementById('auto-sort')?.value || 'default';
+
+      let list = [...DB.vehicles];
+      if (activeCatFilter === 'neuf' || activeCatFilter === 'occasion') list = list.filter(c => c.cond === activeCatFilter);
+      else if (activeCatFilter !== 'tout') list = list.filter(c => c.type === activeCatFilter);
+      if (budget < 30000000) list = list.filter(c => c.price <= budget);
+      if (query) list = list.filter(c =>
+        c.make.toLowerCase().includes(query) ||
+        c.name.toLowerCase().includes(query) ||
+        c.loc.toLowerCase().includes(query)
+      );
+      if (sort === 'price-asc')  list.sort((a,b) => a.price - b.price);
+      if (sort === 'price-desc') list.sort((a,b) => b.price - a.price);
+      if (sort === 'year')       list.sort((a,b) => b.year - a.year);
+      if (sort === 'km')         list.sort((a,b) => a.km - b.km);
+
+      document.getElementById('cars-grid').innerHTML = list.map(c => buildCarCard(c)).join('');
+      document.getElementById('auto-count').textContent = `${list.length} véhicule${list.length > 1 ? 's' : ''}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Custom blue active class for auto filter
+      const row = document.getElementById('auto-filter');
+      row.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          row.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active','active-au'));
+          pill.classList.add('active-au');
+          renderCars();
+        });
+      });
+      renderCars();
+    });
+  </script>
+</body>
+</html>

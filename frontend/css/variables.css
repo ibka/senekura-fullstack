@@ -1,0 +1,46 @@
+/* =============================================
+   SÈNÈKURA — Design Tokens
+   Place du commerce fertile 🇧🇫
+   ============================================= */
+:root {
+  /* Brand */
+  --or: #E8620A;  --or2: #B84D08; --or3: #FEF0E7; --or4: #F07830;
+  --tl: #0A7A7A;  --tl2: #065A5A; --tl3: #E6F7F7;
+  --dk: #1C1A2E;  --dk2: #26243E;
+  --au: #1B4FD8;  --au2: #133AAB; --au3: #EBF0FE; --au4: #4B72F0;
+
+  /* Neutral */
+  --w: #FFFFFF; --cr: #FDF9F5;
+  --g1: #F6F4F1; --g2: #E9E6E1; --g3: #A89F94; --g4: #5A5248;
+
+  /* Status */
+  --success: #22C55E; --error: #EF4444; --warning: #F59E0B; --info: #3B82F6;
+
+  /* Typography */
+  --font-d: 'Syne', sans-serif;
+  --font-b: 'DM Sans', sans-serif;
+
+  /* Radius */
+  --r-sm: 6px; --r-md: 12px; --r-lg: 18px; --r-xl: 24px; --r-full: 999px;
+
+  /* Shadow */
+  --sh-sm: 0 1px 4px rgba(0,0,0,.08);
+  --sh-md: 0 4px 16px rgba(0,0,0,.12);
+  --sh-lg: 0 8px 32px rgba(0,0,0,.16);
+  --sh-or: 0 4px 20px rgba(232,98,10,.3);
+  --sh-au: 0 4px 20px rgba(27,79,216,.25);
+
+  /* Layout */
+  --topnav: 60px; --bottomnav: 64px; --sidebar: 272px; --maxw: 1080px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22,1,0.36,1);
+  --t: 0.22s var(--ease);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cr: #1A1A2E; --g1: #1E1E30; --g2: #2A2A42;
+    --g3: #8880A0; --g4: #CCCCDD; --w: #16162A;
+  }
+}

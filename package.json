@@ -1,0 +1,19 @@
+{
+  "name": "senekura-fullstack",
+  "version": "1.0.0",
+  "description": "Sènèkura Pro — Plateforme e-commerce multi-services Burkina Faso",
+  "private": true,
+  "scripts": {
+    "dev":        "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api":    "cd backend && npm run dev",
+    "dev:web":    "cd frontend && npx serve . -p 3001",
+    "install:all":"cd backend && npm install",
+    "build":      "cd backend && npm run build",
+    "db:migrate": "cd backend && npx prisma migrate dev",
+    "db:seed":    "cd backend && node prisma/seed.js",
+    "db:studio":  "cd backend && npx prisma studio"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

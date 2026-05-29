@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vendre mon véhicule — Auto-Kura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main">
+    <div class="page-header hdr-au">
+      <div class="page-header-inner">
+        <a href="auto.html" class="page-header-back">← Auto-Kura</a>
+        <h1>Vendre mon véhicule</h1>
+        <p>Déposez votre annonce en 3 minutes · Estimation IA incluse</p>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- STEPS -->
+      <div style="display:flex;gap:0;margin:16px 0 20px;background:var(--g1);border-radius:var(--r-lg);padding:4px">
+        <div class="step-pill active" data-step="1" onclick="goStep(1)">1 · Infos</div>
+        <div class="step-pill" data-step="2" onclick="goStep(2)">2 · Photos</div>
+        <div class="step-pill" data-step="3" onclick="goStep(3)">3 · Prix & Publier</div>
+      </div>
+
+      <!-- AI ESTIMATE BOX -->
+      <div class="estimate-box">
+        <div>
+          <p class="estimate-label">💡 Estimation IA du prix marché</p>
+          <p class="estimate-sub">Remplissez le formulaire pour obtenir votre estimation</p>
+        </div>
+        <p class="estimate-value" id="ai-estimate">— FCFA</p>
+      </div>
+
+      <!-- STEP 1: VEHICLE INFO -->
+      <div id="step-1">
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:14px">📋 Informations du véhicule</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">🚗 Marque</label>
+            <select class="form-select" id="sell-marque" onchange="calcCarEstimate()">
+              <option value="">Choisir une marque</option>
+              <option value="toyota">Toyota</option>
+              <option value="mercedes">Mercedes-Benz</option>
+              <option value="nissan">Nissan</option>
+              <option value="hyundai">Hyundai</option>
+              <option value="renault">Renault</option>
+              <option value="peugeot">Peugeot</option>
+              <option value="bmw">BMW</option>
+              <option value="honda">Honda</option>
+              <option value="mitsubishi">Mitsubishi</option>
+              <option value="land-rover">Land Rover</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">📝 Modèle</label>
+            <input class="form-input" id="sell-modele" placeholder="Ex: Hilux, Corolla…"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">📅 Année</label>
+            <select class="form-select" id="sell-annee" onchange="calcCarEstimate()">
+              <option value="">Année</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+              <option value="2019">2019</option>
+              <option value="2018">2018</option>
+              <option value="2017">2017</option>
+              <option value="2016">2016</option>
+              <option value="2015">2015</option>
+              <option value="2012">2012</option>
+              <option value="2010">2010</option>
+              <option value="2008">2008</option>
+              <option value="2005">2005</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⚙️ Type de véhicule</label>
+            <select class="form-select" id="sell-type" onchange="calcCarEstimate()">
+              <option value="">Type</option>
+              <option value="sedan">Berline / Citadine</option>
+              <option value="suv">SUV / 4x4</option>
+              <option value="pickup">Pick-up</option>
+              <option value="break">Break</option>
+              <option value="minibus">Minibus / Van</option>
+              <option value="moto">Moto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">⛽ Carburant</label>
+            <select class="form-select" id="sell-carb" onchange="calcCarEstimate()">
+              <option value="">Carburant</option>
+              <option value="diesel">Diesel</option>
+              <option value="essence">Essence</option>
+              <option value="hybride">Hybride</option>
+              <option value="electrique">Électrique</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🎨 Couleur</label>
+            <select class="form-select" id="sell-color">
+              <option value="">Couleur</option>
+              <option>Blanc</option><option>Noir</option><option>Gris</option>
+              <option>Argent</option><option>Rouge</option><option>Bleu</option>
+              <option>Vert</option><option>Beige</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">🛣️ Kilométrage</label>
+            <input class="form-input" type="number" id="sell-km" placeholder="Ex: 85 000" oninput="calcCarEstimate()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⚡ Transmission</label>
+            <select class="form-select" id="sell-trans">
+              <option value="manuelle">Manuelle</option>
+              <option value="automatique">Automatique</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">✅ État général</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="filter-pill active" data-etat="excellent" onclick="selectEtat(this)">⭐ Excellent</button>
+            <button class="filter-pill" data-etat="bon" onclick="selectEtat(this)">👍 Bon état</button>
+            <button class="filter-pill" data-etat="correct" onclick="selectEtat(this)">👌 Correct</button>
+            <button class="filter-pill" data-etat="a-reparer" onclick="selectEtat(this)">🔧 À réparer</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔧 Options & équipements</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> Climatisation
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> GPS / Navigation
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> Caméra recul
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> Toit ouvrant
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> Cuir / Alcantara
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> Régulateur vitesse
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> Carnet entretien
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au)"/> 4x4 intégral
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📍 Localisation</label>
+          <input class="form-input" id="sell-loc" placeholder="Ex: Ouagadougou, Secteur 15"/>
+        </div>
+
+        <button class="btn btn-au btn-block btn-lg" onclick="goStep(2)" style="margin-top:8px">
+          Suivant : Ajouter des photos →
+        </button>
+      </div>
+
+      <!-- STEP 2: PHOTOS -->
+      <div id="step-2" class="hidden">
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:6px">📸 Photos du véhicule</h3>
+        <p style="font-size:.82rem;color:var(--g3);margin-bottom:14px">Au moins 3 photos recommandées · Max 10</p>
+
+        <div class="photo-upload" onclick="toast('📷 Galerie photo ouverte — ajoutez vos photos')" style="margin-bottom:12px">
+          <div class="photo-upload-ico">📷</div>
+          <p class="photo-upload-txt">Appuyez pour ajouter des photos<br>JPG, PNG · Max 5 Mo par photo</p>
+        </div>
+
+        <!-- Photo angle guide -->
+        <div style="background:var(--g1);border-radius:var(--r-lg);padding:14px;margin-bottom:16px">
+          <p style="font-size:.82rem;font-weight:800;color:var(--dk);margin-bottom:10px">📐 Angles recommandés</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="background:var(--w);border-radius:var(--r-md);padding:10px;text-align:center;border:1px solid var(--g2)">
+              <div style="font-size:1.4rem;margin-bottom:4px">🚗</div>
+              <p style="font-size:.72rem;font-weight:700">Face avant</p>
+            </div>
+            <div style="background:var(--w);border-radius:var(--r-md);padding:10px;text-align:center;border:1px solid var(--g2)">
+              <div style="font-size:1.4rem;margin-bottom:4px">🔙</div>
+              <p style="font-size:.72rem;font-weight:700">Face arrière</p>
+            </div>
+            <div style="background:var(--w);border-radius:var(--r-md);padding:10px;text-align:center;border:1px solid var(--g2)">
+              <div style="font-size:1.4rem;margin-bottom:4px">🪟</div>
+              <p style="font-size:.72rem;font-weight:700">Profil gauche</p>
+            </div>
+            <div style="background:var(--w);border-radius:var(--r-md);padding:10px;text-align:center;border:1px solid var(--g2)">
+              <div style="font-size:1.4rem;margin-bottom:4px">🛋️</div>
+              <p style="font-size:.72rem;font-weight:700">Intérieur</p>
+            </div>
+            <div style="background:var(--w);border-radius:var(--r-md);padding:10px;text-align:center;border:1px solid var(--g2)">
+              <div style="font-size:1.4rem;margin-bottom:4px">🔩</div>
+              <p style="font-size:.72rem;font-weight:700">Moteur</p>
+            </div>
+            <div style="background:var(--w);border-radius:var(--r-md);padding:10px;text-align:center;border:1px solid var(--g2)">
+              <div style="font-size:1.4rem;margin-bottom:4px">🛞</div>
+              <p style="font-size:.72rem;font-weight:700">Tableau de bord</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🎬 Vidéo (optionnel)</label>
+          <div class="photo-upload" onclick="toast('🎬 Ajout de vidéo — +60% de visibilité')">
+            <div class="photo-upload-ico">🎬</div>
+            <p class="photo-upload-txt">Ajoutez une courte vidéo du véhicule<br>+60% de contacts selon nos données</p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" onclick="goStep(1)" style="flex:1">← Retour</button>
+          <button class="btn btn-au" onclick="goStep(3)" style="flex:2">Suivant : Prix & Publication →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: PRICE & PUBLISH -->
+      <div id="step-3" class="hidden">
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:14px">💰 Prix & Publication</h3>
+
+        <!-- AI Estimate detail -->
+        <div style="background:var(--au3);border:1.5px solid var(--au);border-radius:var(--r-lg);padding:16px;margin-bottom:16px">
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="font-size:1.8rem">🤖</span>
+            <div style="flex:1">
+              <p style="font-size:.82rem;font-weight:800;color:var(--au2);margin-bottom:4px">Estimation IA basée sur votre véhicule</p>
+              <p style="font-family:var(--font-d);font-size:1.5rem;font-weight:900;color:var(--au)" id="ai-estimate-2">— FCFA</p>
+              <p style="font-size:.72rem;color:var(--au2);margin-top:4px">Basé sur 47 transactions similaires · Actualisé en temps réel</p>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <div style="flex:1;background:rgba(27,79,216,.1);border-radius:var(--r-md);padding:8px;text-align:center">
+              <p style="font-size:.65rem;color:var(--au2);font-weight:700">Prix bas marché</p>
+              <p style="font-size:.85rem;font-weight:900;color:var(--au)" id="price-low">—</p>
+            </div>
+            <div style="flex:1;background:rgba(27,79,216,.18);border-radius:var(--r-md);padding:8px;text-align:center;border:1.5px solid var(--au)">
+              <p style="font-size:.65rem;color:var(--au2);font-weight:700">Prix recommandé</p>
+              <p style="font-size:.85rem;font-weight:900;color:var(--au)" id="price-mid">—</p>
+            </div>
+            <div style="flex:1;background:rgba(27,79,216,.1);border-radius:var(--r-md);padding:8px;text-align:center">
+              <p style="font-size:.65rem;color:var(--au2);font-weight:700">Prix haut marché</p>
+              <p style="font-size:.85rem;font-weight:900;color:var(--au)" id="price-high">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">💰 Votre prix de vente (FCFA)</label>
+          <input class="form-input" type="number" id="sell-price" placeholder="Ex: 12 500 000" style="font-size:1.1rem;font-weight:800"/>
+          <p style="font-size:.72rem;color:var(--g3);margin-top:4px">💡 Un prix proche de l'estimation IA vend 2x plus vite</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📝 Description de l'annonce</label>
+          <textarea class="form-textarea" id="sell-desc" placeholder="État général, options, historique entretien, raison de la vente…" rows="4"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px">
+            <button style="background:var(--g1);border:1px solid var(--g2);border-radius:var(--r-md);padding:6px 12px;font-size:.72rem;font-weight:700;cursor:pointer;color:var(--dk)" onclick="generateDesc()">
+              🤖 Générer avec IA
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📱 Contact préféré</label>
+          <div style="display:flex;gap:8px">
+            <button class="filter-pill active" onclick="selectContact(this)">📞 Appel</button>
+            <button class="filter-pill" onclick="selectContact(this)">💬 WhatsApp</button>
+            <button class="filter-pill" onclick="selectContact(this)">📧 Message</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔒 Visibilité de l'annonce</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="filter-pill active" onclick="selectVisibility(this)">🌍 Tout Burkina</button>
+            <button class="filter-pill" onclick="selectVisibility(this)">🏙️ Ma ville seulement</button>
+          </div>
+        </div>
+
+        <!-- Boost options -->
+        <div style="background:var(--g1);border-radius:var(--r-lg);padding:14px;margin-bottom:16px">
+          <p style="font-size:.88rem;font-weight:800;color:var(--dk);margin-bottom:10px">⚡ Options de boost</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="display:flex;align-items:center;gap:10px;background:var(--w);padding:10px;border-radius:var(--r-md);border:1px solid var(--g2);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au);width:16px;height:16px"/>
+              <div style="flex:1">
+                <p style="font-size:.82rem;font-weight:700">🔝 Annonce en tête de liste</p>
+                <p style="font-size:.72rem;color:var(--g3)">+300% de visibilité pendant 7 jours</p>
+              </div>
+              <span style="font-size:.8rem;font-weight:800;color:var(--au)">2 500 FCFA</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:var(--w);padding:10px;border-radius:var(--r-md);border:1px solid var(--g2);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au);width:16px;height:16px"/>
+              <div style="flex:1">
+                <p style="font-size:.82rem;font-weight:700">📱 SMS aux acheteurs proches</p>
+                <p style="font-size:.72rem;color:var(--g3)">Alertez les acheteurs de votre région</p>
+              </div>
+              <span style="font-size:.8rem;font-weight:800;color:var(--au)">1 500 FCFA</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:var(--w);padding:10px;border-radius:var(--r-md);border:1px solid var(--g2);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--au);width:16px;height:16px" checked/>
+              <div style="flex:1">
+                <p style="font-size:.82rem;font-weight:700">✅ Badge vendeur vérifié</p>
+                <p style="font-size:.72rem;color:var(--g3)">Inclus avec votre compte Sènèkura</p>
+              </div>
+              <span style="font-size:.8rem;font-weight:800;color:var(--success)">Gratuit</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" onclick="goStep(2)" style="flex:1">← Retour</button>
+          <button class="btn btn-au btn-lg" onclick="publishAnnonce()" style="flex:2">
+            🚗 Publier l'annonce
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <style>
+    .step-pill {
+      flex: 1; text-align: center; padding: 9px 8px;
+      font-size: .78rem; font-weight: 700; border-radius: var(--r-md);
+      cursor: pointer; color: var(--g3); transition: var(--t);
+    }
+    .step-pill.active { background: var(--au); color: #fff; }
+  </style>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    let currentStep = 1;
+
+    function goStep(n) {
+      currentStep = n;
+      [1, 2, 3].forEach(i => {
+        document.getElementById(`step-${i}`)?.classList.toggle('hidden', i !== n);
+        document.querySelector(`.step-pill[data-step="${i}"]`)?.classList.toggle('active', i === n);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (n === 3) updatePriceRange();
+    }
+
+    function selectEtat(el) {
+      el.closest('div').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      calcCarEstimate();
+    }
+    function selectContact(el) {
+      el.closest('div').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function selectVisibility(el) {
+      el.closest('div').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function updatePriceRange() {
+      const mid = getEstimateValue();
+      if (!mid) return;
+      document.getElementById('price-low').textContent  = fmt(Math.round(mid * 0.88 / 50000) * 50000) + ' FCFA';
+      document.getElementById('price-mid').textContent  = fmt(Math.round(mid / 50000) * 50000) + ' FCFA';
+      document.getElementById('price-high').textContent = fmt(Math.round(mid * 1.12 / 50000) * 50000) + ' FCFA';
+      document.getElementById('ai-estimate-2').textContent = fmt(Math.round(mid / 50000) * 50000) + ' FCFA';
+    }
+
+    function getEstimateValue() {
+      const m  = document.getElementById('sell-marque')?.value;
+      const y  = parseInt(document.getElementById('sell-annee')?.value) || 0;
+      const km = parseInt(document.getElementById('sell-km')?.value) || 0;
+      const t  = document.getElementById('sell-type')?.value;
+      if (!m || !y) return null;
+      let base = DB.carPriceBase[m] || 8000000;
+      base *= Math.max(0.3, 1 - (2025 - y) * 0.08);
+      base *= Math.max(0.5, 1 - km * 0.000003);
+      if (t === 'suv' || t === 'pickup') base *= 1.25;
+      if (t === 'minibus') base *= 1.1;
+      const etat = document.querySelector('.step-pill.active[data-etat]')?.dataset.etat ||
+                   document.querySelector('[data-etat].active')?.dataset.etat;
+      if (etat === 'correct')   base *= 0.88;
+      if (etat === 'a-reparer') base *= 0.72;
+      if (etat === 'excellent') base *= 1.05;
+      return base;
+    }
+
+    function calcCarEstimate() {
+      const val = getEstimateValue();
+      const el  = document.getElementById('ai-estimate');
+      if (el) el.textContent = val ? fmt(Math.round(val / 50000) * 50000) + ' FCFA' : '— FCFA';
+    }
+
+    function generateDesc() {
+      const m = document.getElementById('sell-marque')?.options[document.getElementById('sell-marque').selectedIndex]?.text || 'Véhicule';
+      const y = document.getElementById('sell-annee')?.value || '';
+      const km = document.getElementById('sell-km')?.value || '';
+      const loc = document.getElementById('sell-loc')?.value || 'Ouagadougou';
+      const carb = document.getElementById('sell-carb')?.options[document.getElementById('sell-carb').selectedIndex]?.text || '';
+      const desc = `${m} ${y} en excellent état général. ${km ? `Kilométrage : ${Number(km).toLocaleString()} km.` : ''} ${carb ? `Carburant : ${carb}.` : ''} Révision récente effectuée, carnet d'entretien disponible. Propriétaire unique. Idéal pour la ville et les longues distances au Burkina. Essai possible sur rendez-vous à ${loc}. Contactez-moi directement pour plus d'informations.`;
+      const textarea = document.getElementById('sell-desc');
+      if (textarea) { textarea.value = desc; toast('✅ Description générée par IA'); }
+    }
+
+    function publishAnnonce() {
+      const price = document.getElementById('sell-price')?.value;
+      if (!document.getElementById('sell-marque')?.value) { toast('⚠️ Veuillez choisir une marque', 'error'); return; }
+      if (!price) { toast('⚠️ Veuillez saisir votre prix de vente', 'error'); return; }
+      toast('✅ Annonce publiée avec succès ! Visible dans 10 minutes.');
+      setTimeout(() => { window.location.href = 'auto.html'; }, 1800);
+    }
+  </script>
+</body>
+</html>

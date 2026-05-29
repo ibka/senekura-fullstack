@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recherche — Sènèkura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .search-hero {
+      background: var(--w); border-bottom: 1px solid var(--g2);
+      padding: 16px 16px 12px; flex-shrink: 0;
+      position: sticky; top: var(--topnav); z-index: 10;
+    }
+    .search-main {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--g1); border: 1.5px solid var(--g2);
+      border-radius: var(--r-full); padding: 0 14px;
+      transition: var(--t); margin-bottom: 10px;
+    }
+    .search-main:focus-within {
+      border-color: var(--or); background: var(--w);
+      box-shadow: 0 0 0 3px rgba(232,98,10,.1);
+    }
+    .search-main input {
+      flex: 1; border: none; background: transparent;
+      padding: 11px 0; font-size: .88rem; color: var(--dk); outline: none;
+    }
+    .search-main input::placeholder { color: var(--g3); }
+    .search-main .search-icon { font-size: 1.1rem; color: var(--g3); }
+    .search-main .clear-btn { font-size: .9rem; color: var(--g3); cursor: pointer; padding: 4px; }
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .cat-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 14px 8px; border-radius: var(--r-lg);
+      border: 1px solid var(--g2); cursor: pointer; transition: var(--t);
+      text-align: center; background: var(--w);
+    }
+    .cat-card:hover { border-color: var(--or); background: var(--or3); }
+    .cat-card:active { transform: scale(.97); }
+    .cat-card-ico { font-size: 1.6rem; }
+    .cat-card-name { font-size: .75rem; font-weight: 700; color: var(--dk); }
+    .cat-card-count { font-size: .65rem; color: var(--g3); }
+    .recent-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--g1);
+      cursor: pointer; transition: var(--t);
+    }
+    .recent-item:hover { padding-left: 4px; }
+    .recent-ico { font-size: .9rem; color: var(--g3); }
+    .recent-txt { flex: 1; font-size: .82rem; color: var(--dk); }
+    .recent-del { font-size: .75rem; color: var(--g3); padding: 4px; }
+    .trending-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--g1); border: 1px solid var(--g2);
+      border-radius: var(--r-full); padding: 6px 14px;
+      font-size: .8rem; font-weight: 600; color: var(--g4);
+      cursor: pointer; transition: var(--t);
+    }
+    .trending-badge:hover { background: var(--or3); border-color: var(--or); color: var(--or2); }
+    .results-container { padding: 14px; }
+    .result-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .result-count { font-size: .82rem; color: var(--g3); }
+    .result-sort  { font-size: .78rem; color: var(--or); font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="topnav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main" style="display:flex;flex-direction:column">
+
+    <!-- STICKY SEARCH BAR -->
+    <div class="search-hero">
+      <div class="search-main">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="main-search" placeholder="Produits, voitures, services, boutiques…"
+               oninput="onSearch(this.value)" autofocus/>
+        <span class="clear-btn" onclick="clearSearch()" id="clear-btn" style="display:none">✕</span>
+      </div>
+
+      <!-- TYPE TABS -->
+      <div class="filter-row" id="type-tabs" style="padding:0;margin:0;gap:6px">
+        <button class="filter-pill active" data-type="tout" onclick="setType(this,'tout')">Tout</button>
+        <button class="filter-pill" data-type="produits" onclick="setType(this,'produits')">🛍️ Produits</button>
+        <button class="filter-pill" data-type="autos" onclick="setType(this,'autos')">🚗 Autos</button>
+        <button class="filter-pill" data-type="services" onclick="setType(this,'services')">📅 Services</button>
+        <button class="filter-pill" data-type="boutiques" onclick="setType(this,'boutiques')">🏪 Boutiques</button>
+      </div>
+    </div>
+
+    <!-- DEFAULT STATE: Categories + Recent + Trending -->
+    <div id="default-state" style="padding:14px">
+
+      <!-- Categories -->
+      <h3 style="font-size:.88rem;font-weight:700;color:var(--dk);margin-bottom:10px">Parcourir les catégories</h3>
+      <div class="cat-grid">
+        <div class="cat-card" onclick="searchFor('Voitures')">
+          <span class="cat-card-ico">🚗</span>
+          <span class="cat-card-name">Autos</span>
+          <span class="cat-card-count">127 véhicules</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Mode pagne')">
+          <span class="cat-card-ico">👗</span>
+          <span class="cat-card-name">Mode</span>
+          <span class="cat-card-count">234 produits</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Électronique')">
+          <span class="cat-card-ico">💻</span>
+          <span class="cat-card-name">Tech</span>
+          <span class="cat-card-count">89 produits</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Nourriture')">
+          <span class="cat-card-ico">🍔</span>
+          <span class="cat-card-name">Food</span>
+          <span class="cat-card-count">156 produits</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Décoration')">
+          <span class="cat-card-ico">🏺</span>
+          <span class="cat-card-name">Déco</span>
+          <span class="cat-card-count">73 produits</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Beauté soins')">
+          <span class="cat-card-ico">💄</span>
+          <span class="cat-card-name">Beauté</span>
+          <span class="cat-card-count">98 produits</span>
+        </div>
+        <div class="cat-card" onclick="window.location='services.html'">
+          <span class="cat-card-ico">🔧</span>
+          <span class="cat-card-name">Services</span>
+          <span class="cat-card-count">48 prestataires</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Livraison')">
+          <span class="cat-card-ico">🏍️</span>
+          <span class="cat-card-name">Livraison</span>
+          <span class="cat-card-count">524 livreurs</span>
+        </div>
+        <div class="cat-card" onclick="searchFor('Salon artisan')">
+          <span class="cat-card-ico">💇</span>
+          <span class="cat-card-name">Salons</span>
+          <span class="cat-card-count">24 salons</span>
+        </div>
+      </div>
+
+      <!-- Recent searches -->
+      <h3 style="font-size:.88rem;font-weight:700;color:var(--dk);margin:18px 0 10px">Recherches récentes</h3>
+      <div id="recent-list"></div>
+
+      <!-- Trending -->
+      <h3 style="font-size:.88rem;font-weight:700;color:var(--dk);margin:18px 0 10px">🔥 Tendances du moment</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="trending-list"></div>
+
+    </div>
+
+    <!-- RESULTS STATE -->
+    <div id="results-state" style="display:none">
+      <div class="results-container">
+        <div class="result-header">
+          <span class="result-count" id="result-count">0 résultats</span>
+          <span class="result-sort" onclick="toast('Tri des résultats')">Trier ↕</span>
+        </div>
+        <div id="results-grid" class="grid-2"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="bottomnav-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/partials.js"></script>
+  <script>
+    const RECENT = ['Toyota Hilux 2022', 'Velours nigérien', 'Pagne wax', 'Casque Bluetooth'];
+    const TRENDING = [
+      '🚗 Toyota Hilux', '👗 Pagne wax BF', '🧴 Shea butter', '🎧 Casque BT',
+      '🚙 SUV occasion', '🛻 Pick-up', '💇 Salon Ouaga', '🍔 Traiteur',
+    ];
+    let currentType = 'tout';
+
+    function buildDefault() {
+      // Recent
+      const rl = document.getElementById('recent-list');
+      rl.innerHTML = RECENT.map(q => `
+        <div class="recent-item" onclick="searchFor('${q}')">
+          <span class="recent-ico">🕐</span>
+          <span class="recent-txt">${q}</span>
+          <span class="recent-del" onclick="event.stopPropagation();this.closest('.recent-item').remove();toast('Supprimé')">✕</span>
+        </div>`).join('');
+      // Trending
+      const tl = document.getElementById('trending-list');
+      tl.innerHTML = TRENDING.map(t => `<span class="trending-badge" onclick="searchFor('${t.replace(/^[^\s]+\s/,'')}')">${t}</span>`).join('');
+    }
+
+    function onSearch(query) {
+      const clear = document.getElementById('clear-btn');
+      clear.style.display = query ? 'block' : 'none';
+      if (!query.trim()) {
+        showDefault(); return;
+      }
+      showResults(query);
+    }
+
+    function clearSearch() {
+      document.getElementById('main-search').value = '';
+      document.getElementById('clear-btn').style.display = 'none';
+      showDefault();
+    }
+
+    function searchFor(q) {
+      document.getElementById('main-search').value = q;
+      document.getElementById('clear-btn').style.display = 'block';
+      showResults(q);
+    }
+
+    function showDefault() {
+      document.getElementById('default-state').style.display = 'block';
+      document.getElementById('results-state').style.display = 'none';
+    }
+
+    function showResults(query) {
+      document.getElementById('default-state').style.display = 'none';
+      document.getElementById('results-state').style.display = 'block';
+      const q = query.toLowerCase();
+      let results = [];
+
+      if (currentType === 'tout' || currentType === 'produits') {
+        const prods = DB.products.filter(p =>
+          p.name.toLowerCase().includes(q) || p.shop.toLowerCase().includes(q) || p.cat.includes(q)
+        );
+        results.push(...prods.map(p => buildProductCardGrid(p)));
+      }
+
+      if (currentType === 'tout' || currentType === 'autos') {
+        const cars = DB.vehicles.filter(c =>
+          c.make.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) ||
+          c.loc.toLowerCase().includes(q) || c.type.includes(q)
+        );
+        results.push(...cars.map(c => buildCarCard(c)));
+      }
+
+      document.getElementById('result-count').textContent = `${results.length} résultat${results.length > 1 ? 's' : ''} pour "${query}"`;
+      document.getElementById('results-grid').innerHTML = results.length
+        ? results.join('')
+        : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-ico">🔍</div><p class="empty-state-title">Aucun résultat</p><p class="empty-state-sub">Essayez avec d'autres mots-clés</p></div>`;
+    }
+
+    function setType(el, type) {
+      document.querySelectorAll('#type-tabs .filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      currentType = type;
+      const q = document.getElementById('main-search').value;
+      if (q) showResults(q);
+    }
+
+    document.addEventListener('DOMContentLoaded', buildDefault);
+  </script>
+</body>
+</html>

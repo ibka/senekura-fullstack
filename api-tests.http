@@ -1,0 +1,320 @@
+### ================================================
+### SÈNÈKURA PRO — Tests API (REST Client VSCode)
+### Extension requise : humao.rest-client
+### ================================================
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+
+### ── HEALTH CHECK ──
+GET http://localhost:3000/health
+Accept: application/json
+
+###
+
+### ── AUTH: Connexion ──
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ibrahima@senekura.bf",
+  "password": "test1234"
+}
+
+###
+
+### ── AUTH: Inscription ──
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@senekura.bf",
+  "name": "Test User",
+  "phone": "+22670000002",
+  "password": "test1234"
+}
+
+###
+
+### ── AUTH: Profil connecté ──
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+###
+
+### ── PRODUITS: Liste ──
+GET {{baseUrl}}/products
+Accept: application/json
+
+###
+
+### ── PRODUITS: Filtrer par catégorie ──
+GET {{baseUrl}}/products?category=mode&sort=discount&order=asc
+Accept: application/json
+
+###
+
+### ── PRODUITS: Offres flash ──
+GET {{baseUrl}}/products?flash=true&limit=8
+Accept: application/json
+
+###
+
+### ── PRODUITS: Recherche ──
+GET {{baseUrl}}/products?search=velours&limit=10
+Accept: application/json
+
+###
+
+### ── PRODUITS: Créer ──
+POST {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bogolan tissu",
+  "description": "Tissu traditionnel du Mali et Burkina.",
+  "price": 5500,
+  "oldPrice": 7000,
+  "discount": -21,
+  "category": "mode",
+  "shopName": "Art Bogolan BF",
+  "stock": 25
+}
+
+###
+
+### ── VÉHICULES: Liste ──
+GET {{baseUrl}}/vehicles
+Accept: application/json
+
+###
+
+### ── VÉHICULES: Filtrer SUV ──
+GET {{baseUrl}}/vehicles?type=suv&sort=price-asc
+Accept: application/json
+
+###
+
+### ── VÉHICULES: Filtre budget ──
+GET {{baseUrl}}/vehicles?maxPrice=10000000&sort=price-asc
+Accept: application/json
+
+###
+
+### ── VÉHICULES: Estimation IA prix ──
+GET {{baseUrl}}/vehicles/estimate?make=toyota&year=2020&km=60000&type=sedan&condition=occasion
+Accept: application/json
+
+###
+
+### ── VÉHICULES: Publier annonce ──
+POST {{baseUrl}}/vehicles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "make": "Toyota",
+  "model": "Hilux Double Cabine",
+  "year": 2022,
+  "km": 45000,
+  "price": 12500000,
+  "type": "pickup",
+  "condition": "occasion",
+  "fuel": "diesel",
+  "color": "Blanc",
+  "transmission": "manuelle",
+  "options": ["Climatisation", "GPS", "4x4 intégral"],
+  "description": "Excellente condition, révision complète faite.",
+  "location": "Ouagadougou, Secteur 15"
+}
+
+###
+
+### ── PANIER: Voir ──
+GET {{baseUrl}}/cart
+Authorization: Bearer {{token}}
+
+###
+
+### ── PANIER: Ajouter article ──
+POST {{baseUrl}}/cart/add
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productId": "PRODUCT_ID_ICI",
+  "qty": 2
+}
+
+###
+
+### ── COMMANDE: Créer ──
+POST {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": "PRODUCT_ID_ICI", "qty": 2 }
+  ],
+  "address": "Quartier Zogona, Secteur 15, Ouagadougou",
+  "paymentMethod": "orange_money",
+  "promoCode": "SENEKURA10"
+}
+
+###
+
+### ── PAIEMENT: Orange Money ──
+POST {{baseUrl}}/payments/orange-money
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "orderId": "ORDER_ID_ICI",
+  "amount": 21300,
+  "phone": "+22670000001"
+}
+
+###
+
+### ── PAIEMENT: Simuler (dev) ──
+POST {{baseUrl}}/payments/simulate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "orderId": "ORDER_ID_ICI"
+}
+
+###
+
+### ── MES COMMANDES ──
+GET {{baseUrl}}/orders/me
+Authorization: Bearer {{token}}
+
+###
+
+### ── LIVRAISON: Commander ──
+POST {{baseUrl}}/delivery
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fromAddr": "Quartier Zogona, Ouagadougou",
+  "toAddr": "Secteur 30, Bobo-Dioulasso",
+  "weight": 2.5,
+  "parcelType": "vetements",
+  "delay": "express",
+  "insurance": true
+}
+
+###
+
+### ── LIVRAISON: Suivre ──
+GET {{baseUrl}}/delivery/SNK-ABC123/track
+Accept: application/json
+
+###
+
+### ── IA: Chat Claude ──
+POST {{baseUrl}}/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "message": "Analyse mes ventes du mois et donne-moi 3 recommandations",
+  "history": []
+}
+
+###
+
+### ── IA: Insights personnalisés ──
+GET {{baseUrl}}/ai/insights
+Authorization: Bearer {{token}}
+
+###
+
+### ── IA: Générer description annonce ──
+POST {{baseUrl}}/ai/generate-description
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "make": "Toyota",
+  "model": "Hilux",
+  "year": 2022,
+  "km": 45000,
+  "fuel": "diesel",
+  "condition": "occasion",
+  "location": "Ouagadougou",
+  "options": ["Climatisation", "GPS", "4x4 intégral", "Attelage remorque"]
+}
+
+###
+
+### ── IA: Estimation prix avancée ──
+POST {{baseUrl}}/ai/price-estimate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "make": "toyota",
+  "model": "Hilux",
+  "year": 2022,
+  "km": 45000,
+  "type": "pickup",
+  "condition": "occasion",
+  "fuel": "diesel"
+}
+
+###
+
+### ── ANALYTICS: Dashboard ──
+GET {{baseUrl}}/analytics/dashboard
+Authorization: Bearer {{token}}
+
+###
+
+### ── NOTIFICATIONS: Liste ──
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{token}}
+
+###
+
+### ── NOTIFICATIONS: Tout marquer lu ──
+PUT {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{token}}
+
+###
+
+### ── SERVICES: Liste ──
+GET {{baseUrl}}/services
+Accept: application/json
+
+###
+
+### ── SERVICES: Filtrer beauté ──
+GET {{baseUrl}}/services?category=beaute
+Accept: application/json
+
+###
+
+### ── PROFIL: Voir ──
+GET {{baseUrl}}/users/profile
+Authorization: Bearer {{token}}
+
+###
+
+### ── PROFIL: Mettre à jour ──
+PUT {{baseUrl}}/users/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Ibrahima Badjo",
+  "phone": "+22670000001"
+}
+
+###
